@@ -1,0 +1,100 @@
+/* Hold the page still while the opening plays. */
+html.is-locked,
+html.is-locked body {
+  overflow: hidden;
+}
+
+body {
+  overflow-x: clip;
+}
+
+/* The step rail and the live number belong to the story only. */
+.page-full .rail,
+.page-full .readout {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+/* Hidden from the keyboard too, not just faded, when you are outside the story. */
+.page-full .rail {
+  visibility: hidden;
+  transition:
+    opacity 0.3s var(--ease-out),
+    visibility 0s linear 0.3s;
+}
+
+html.in-story .page-full .rail {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+html.in-story .page-full .readout:not(.is-hidden) {
+  opacity: 1;
+}
+
+.full-hero {
+  position: relative;
+}
+
+.full-hero .px-ghost {
+  font-size: 26vw;
+  top: 10svh;
+  left: -4vw;
+}
+
+.full-hero .hero-text {
+  position: relative;
+  z-index: 1;
+}
+
+.replay {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.replay:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.story-head {
+  min-height: 80svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.story-head-title {
+  margin: 0;
+  max-width: min(6.5em, 44vw);
+}
+
+.story-head .body {
+  margin-top: 24px;
+  max-width: 28rem;
+}
+
+@media (max-width: 899px) and (orientation: portrait), (max-width: 559px) {
+  .full-hero .px-ghost {
+    top: 48svh;
+    font-size: 40vw;
+  }
+  .full-hero .glyph {
+    display: none;
+  }
+  .story-head {
+    justify-content: flex-end;
+    padding-bottom: 10svh;
+  }
+  .story-head-title {
+    max-width: 100%;
+  }
+}

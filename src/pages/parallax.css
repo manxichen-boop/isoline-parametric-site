@@ -1,0 +1,256 @@
+.nav-label {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 14px;
+  color: var(--lead);
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+html.cloud-away .cloud {
+  opacity: 0;
+}
+
+main section {
+  position: relative;
+}
+
+/* Opening: a pale word far back, the title in the middle, maths up front. */
+.px-hero {
+  min-height: 120svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.px-ghost {
+  position: absolute;
+  left: -2vw;
+  top: 8svh;
+  margin: 0;
+  font-size: 34vw;
+  line-height: 0.8;
+  color: var(--ghost);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.glyph {
+  position: absolute;
+  color: var(--accent);
+  opacity: 0.85;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.px-hero-text {
+  position: relative;
+  z-index: 1;
+}
+
+.px-title {
+  margin: 0;
+  max-width: 8em;
+  font-size: clamp(52px, 8vw, 96px);
+  line-height: 0.9;
+}
+
+.px-hero .lede {
+  max-width: 28rem;
+}
+
+/* Contours */
+.contours {
+  min-height: 180svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.contours-text {
+  position: relative;
+  z-index: 1;
+}
+
+.contours-text .section-title {
+  max-width: min(7em, 34vw);
+}
+
+.contours-text .body {
+  margin-top: 24px;
+  max-width: 26rem;
+}
+
+.contour-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.contour {
+  position: absolute;
+  left: 40%;
+  top: 50%;
+  width: min(60vw, 920px);
+  transform-origin: center;
+  margin-top: calc(min(60vw, 920px) * -0.4);
+}
+
+.contour path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.contour.c0 path,
+.contour.c3 path,
+.contour.c6 path {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.contour.c1 path,
+.contour.c4 path {
+  stroke: var(--mid);
+}
+
+/* Plates */
+.plates {
+  padding-block: 18svh 22svh;
+}
+
+.plate-cols {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.plate-col {
+  display: grid;
+  gap: 24px;
+}
+
+.plate-col:nth-child(2) {
+  margin-top: 18svh;
+}
+
+.plate {
+  margin: 0;
+}
+
+.plate-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--plate);
+  border-radius: 6px;
+}
+
+.plate figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.plate figcaption .display {
+  font-size: 24px;
+}
+
+.plate-eq {
+  font-size: 14px;
+  color: var(--lead);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two bands of type that slide sideways */
+.bands {
+  padding-block: 14svh;
+  overflow: hidden;
+}
+
+.band {
+  margin: 0;
+  font-size: clamp(64px, 11vw, 190px);
+  line-height: 1.02;
+  white-space: nowrap;
+}
+
+.band + .band {
+  color: var(--accent);
+}
+
+.px-close {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 16svh;
+}
+
+.px-close .contact-title {
+  max-width: min(6em, 52vw);
+  font-size: clamp(52px, 8vw, 96px);
+}
+
+.px-close .body {
+  margin: 28px 0 32px;
+  max-width: 30rem;
+  font-size: 19px;
+}
+
+.px-close .button {
+  align-self: flex-start;
+}
+
+@media (max-width: 899px) and (orientation: portrait), (max-width: 559px) {
+  .px-hero {
+    align-items: flex-end;
+    padding-bottom: 12svh;
+  }
+  .px-ghost {
+    top: 50svh;
+    font-size: 44vw;
+  }
+  .glyph {
+    opacity: 0.4;
+  }
+  .contour {
+    left: -10%;
+    width: 130vw;
+    margin-top: -52vw;
+  }
+  .contours {
+    align-items: flex-start;
+    padding-top: 14svh;
+  }
+  .plate-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .plate-col:nth-child(2) {
+    margin-top: 10svh;
+  }
+  .plate-col:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .plate figcaption {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .px-close {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.cloud-away .cloud {
+    transition: none;
+  }
+}

@@ -1,0 +1,97 @@
+.intro-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* The name, centred over the gathering sphere. */
+.intro-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -54%);
+  margin: 0;
+  font-size: clamp(88px, 17vw, 300px);
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  /* Splitting into letters shifts kerning; switch it off so nothing jumps (gsap-plugins). */
+  font-kerning: none;
+}
+
+.intro-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6svh;
+}
+
+.intro-line {
+  display: block;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.intro-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 14px 0 0;
+}
+
+.count-n {
+  font-size: clamp(56px, 8vw, 120px);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-label {
+  font-size: 15px;
+  color: var(--lead);
+}
+
+.skip {
+  position: fixed;
+  right: var(--gutter);
+  top: 18px;
+  z-index: 5;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skip:hover {
+    border-color: var(--ink);
+  }
+}
+
+.page-intro .button {
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.page-intro .button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.note {
+  font-size: 14px;
+  color: var(--lead);
+}
+
+.page-intro .hero {
+  min-height: 100svh;
+}

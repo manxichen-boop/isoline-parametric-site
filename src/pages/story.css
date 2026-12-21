@@ -1,0 +1,190 @@
+.nav-label {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 14px;
+  color: var(--lead);
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.story-intro {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 120px 80px;
+}
+
+.story-title {
+  margin: 0;
+  max-width: min(44rem, 50vw);
+  font-size: clamp(52px, 7vw, 96px);
+  line-height: 0.92;
+}
+
+.cue {
+  margin: 40px 0 0;
+  font-size: 15px;
+  color: var(--lead);
+}
+
+.step {
+  min-height: 115svh;
+  display: flex;
+  align-items: center;
+}
+
+/* The step being read settles into place. Text never dims, so it keeps full contrast. */
+.step .panel {
+  transform: translateY(14px);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.step.is-active .panel {
+  transform: none;
+}
+
+.rail {
+  position: fixed;
+  right: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.rail ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.rail a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration: none;
+  color: var(--lead);
+  font-size: 14px;
+}
+
+.rail-n {
+  order: 2;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  background: var(--bg);
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+
+.rail-t {
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+  white-space: nowrap;
+}
+
+.rail a:hover .rail-t,
+.rail a:focus-visible .rail-t {
+  opacity: 1;
+  transform: none;
+}
+
+.rail a[aria-current='step'] {
+  color: var(--ink);
+}
+
+.rail a[aria-current='step'] .rail-n {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* The number being dialled in, written under the form. */
+.readout {
+  position: fixed;
+  left: 70%;
+  bottom: 3svh;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 44px);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+
+.readout.is-hidden {
+  opacity: 0;
+}
+
+.story-end {
+  padding-block: 24svh 18svh;
+}
+
+.story-end .body {
+  margin: 28px 0 32px;
+  max-width: 32rem;
+  font-size: 19px;
+}
+
+@media (max-width: 899px) and (orientation: portrait), (max-width: 559px) {
+  .story-intro {
+    justify-content: flex-end;
+    padding-top: 62svh;
+  }
+  .story-title {
+    max-width: 100%;
+  }
+  .step {
+    min-height: 130svh;
+    align-items: flex-end;
+  }
+  .rail {
+    top: auto;
+    bottom: 12px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .rail ol {
+    grid-auto-flow: column;
+    gap: 0;
+  }
+  .rail a {
+    justify-content: center;
+  }
+  .rail-t {
+    display: none;
+  }
+  .readout {
+    left: 50%;
+    top: 10svh;
+    bottom: auto;
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step .panel,
+  .rail-n,
+  .rail-t {
+    transition: none;
+    transform: none;
+  }
+}
