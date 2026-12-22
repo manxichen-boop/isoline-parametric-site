@@ -173,8 +173,30 @@ export function presetPath({ m, n1, n2, n3 }) {
 }
 
 export const METHOD = [
-  ['You bring a constraint.', 'A site boundary, a load, a budget, a material, a feeling you want the room to have.'],
-  ['We write the rule.', 'The smallest equation that respects the constraint and still leaves room to move.'],
-  ['We hand you the range.', 'A short list of parameters, what each one changes, and where it breaks.'],
-  ['You choose the numbers.', 'We export the geometry for fabrication, for print or for the screen.']
+  ['Sample the rule.', 'Each form is an equation in two numbers, u and v. About 26,000 pairs give 26,000 points.'],
+  ['Break the grid.', 'Points on an even grid clash with the pixel grid and leave moiré. A small random shift removes it.'],
+  ['Hide the far side.', 'A first pass finds the surface nearest you. Points behind it are dropped, so front and back stay clear.'],
+  ['Light what’s left.', 'Every point knows which way its surface faces. Light from the upper left turns that into volume.']
+];
+
+// Interactive explainers, kept as standalone pages in public/learn/.
+export const LESSONS = [
+  {
+    id: 'cnn',
+    name: 'Training a CNN',
+    zh: 'CNN 训练流水线',
+    text: 'Ride one picture through 13 stops, from input to weight update, and watch the loss fall.'
+  },
+  {
+    id: 'uml',
+    name: 'Fourteen UML diagrams',
+    zh: 'UML 十四图图鉴',
+    text: 'One food-ordering system, drawn fourteen ways, with the question each diagram answers.'
+  },
+  {
+    id: 'ideabase',
+    name: 'A database in motion',
+    zh: 'Ideabase 数据库',
+    text: 'Play a business process and see which of the 15 tables each step writes to.'
+  }
 ];

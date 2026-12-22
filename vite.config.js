@@ -9,6 +9,8 @@ const page = process.env.PAGE;
 
 export default defineConfig({
   plugins: [react(), viteSingleFile()],
+  // public/learn/ holds the explainers; only the main site ships them.
+  publicDir: page ? false : 'public',
   build: {
     assetsInlineLimit: 100000000,
     cssCodeSplit: false,

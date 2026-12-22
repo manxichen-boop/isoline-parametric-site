@@ -8,7 +8,7 @@ import SplitText from '../components/SplitText/SplitText.jsx';
 import ScrollReveal from '../components/ScrollReveal/ScrollReveal.jsx';
 import { mount, useCloud } from './common.jsx';
 import { noise, sphere, point, circle, torus, mobius, torusKnot, superformula, COUNT } from '../shapes.js';
-import { STEPS, GLYPHS, PLATES, CONTOURS, Plate, PRESETS, SLIDERS, fmt, presetPath, METHOD } from './parts.jsx';
+import { STEPS, GLYPHS, PLATES, CONTOURS, Plate, PRESETS, SLIDERS, fmt, presetPath, METHOD, LESSONS } from './parts.jsx';
 import './story.css';
 import './parallax.css';
 import './intro.css';
@@ -79,6 +79,7 @@ function Site() {
       const morph = { m: 0 };
       const count = { v: 0 };
       let tl = null;
+      const linked = window.location.hash.length > 1 && document.getElementById(window.location.hash.slice(1));
 
       const finishIntro = () => {
         phase.current = 'site';
@@ -146,7 +147,9 @@ function Site() {
           .from(['.intro-lede', '.intro-actions'], { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.12 }, 'settle+=1.1')
           .from('.full-hero .glyph', { autoAlpha: 0, scale: 0.9, duration: 0.8, stagger: 0.06 }, 'settle+=1.2')
           .set('.intro-stage', { autoAlpha: 0 });
-        if (reduced) tl.progress(1);
+        if (reduced || linked) tl.progress(1);
+        // Arriving on a link such as #learn: no opening, straight to that section.
+        if (linked) setTimeout(() => linked.scrollIntoView({ behavior: 'instant' }), 60);
       });
 
       window.scrollTo(0, 0);
@@ -240,7 +243,7 @@ function Site() {
         }
       });
       ScrollTrigger.create({
-        trigger: '#method',
+        trigger: '#learn',
         start: 'top 60%',
         onEnter: () => html.classList.add('is-quiet'),
         onLeaveBack: () => html.classList.remove('is-quiet')
@@ -251,6 +254,7 @@ function Site() {
         ['story', '#story', '#steps'],
         ['depth', '#depth', '#bands'],
         ['playground', '#playground', '#playground'],
+        ['learn', '#learn', '#learn'],
         ['contact', '#contact', '#contact']
       ].forEach(([id, from, to]) =>
         ScrollTrigger.create({
@@ -381,7 +385,8 @@ function Site() {
             ['story', 'Story'],
             ['depth', 'Depth'],
             ['playground', 'Playground'],
-            ['contact', 'Commission']
+            ['learn', 'Learn'],
+            ['contact', 'About']
           ].map(([id, text]) => (
             <a key={id} href={`#${id}`} aria-current={navAt === id ? 'location' : undefined}>
               {text}
@@ -428,8 +433,7 @@ function Site() {
               Shapes, written as rules.
             </h1>
             <p className="lede intro-lede">
-              Isoline is a design lab that never draws a form by hand. We write the rule, set the numbers, and let the
-              surface fall out of them.
+              Isoline is Max Chen’s visual lab. I take an idea, write its rule, and let you move the numbers.
             </p>
             <div className="actions intro-actions">
               <a className="button" href="#story">
@@ -635,9 +639,30 @@ function Site() {
           </div>
         </section>
 
+        <section className="learn wrap" id="learn" aria-labelledby="learn-title">
+          <h2 className="display section-title" id="learn-title">
+            Other rules, taken apart.
+          </h2>
+          <p className="body">Interactive explainers I made while studying. They are written in Chinese.</p>
+          <ul className="lessons">
+            {LESSONS.map(l => (
+              <li key={l.id}>
+                <a href={`learn/${l.id}.html`}>
+                  <img src={`learn/${l.id}.webp`} alt="" width="960" height="600" loading="lazy" />
+                  <h3 className="display">{l.name}</h3>
+                  <span className="lesson-zh" lang="zh-CN">
+                    {l.zh}
+                  </span>
+                  <p>{l.text}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="method wrap" id="method" aria-labelledby="method-title">
           <h2 className="display section-title" id="method-title">
-            How a commission runs.
+            How it’s drawn.
           </h2>
           <ol className="steps">
             {METHOD.map(([t, text], i) => (
@@ -656,17 +681,18 @@ function Site() {
 
         <section className="contact wrap" id="contact" aria-labelledby="contact-title">
           <h2 className="display contact-title" id="contact-title">
-            Bring us a constraint.
+            Made by Max Chen.
           </h2>
           <p className="body">
-            Write to <a href="#contact">[YOUR EMAIL]</a> with the boundary you’re working inside. We reply with a first
-            rule and the three numbers worth arguing about.
+            I study software engineering at Universiti Malaya, and I like turning things I’m learning into something you
+            can move. Write to <a href="mailto:manxichen4@gmail.com">manxichen4@gmail.com</a>, or see more on{' '}
+            <a href="https://github.com/manxichen-boop">GitHub</a>.
           </p>
         </section>
       </main>
 
       <footer className="footer wrap">
-        <p>Isoline is a concept site. Every form on this page is computed in your browser from the equations shown.</p>
+        <p>Designed and built by Max Chen, with help from Claude. Every form is computed in your browser.</p>
         <a href="#top">Back to the top</a>
       </footer>
     </div>

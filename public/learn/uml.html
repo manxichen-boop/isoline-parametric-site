@@ -1,0 +1,527 @@
+<!doctype html><html lang="zh-CN"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a href="../index.html#learn" style="display:block;padding:12px 20px;font:500 15px/1.4 system-ui,-apple-system,'PingFang SC',sans-serif;color:#2a44d4;background:#e9ece8;text-decoration:none;border-bottom:1px solid #c4c9c3">← 回到 Isoline</a>
+<title>UML 十四图图鉴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
+<style>
+/* Layout: drafting-sheet catalogue — one running example (网上订餐系统), one card per diagram, grouped by UML category */
+:root{
+  --bg:#EDF0F3; --sheet:#FBFCFD; --ink:#1C2733; --muted:#5D6A77; --line:#CBD3DC; --grid:rgba(36,87,166,.07);
+  --struct:#2457A6; --behav:#1E7656; --inter:#A1601A; --chip:#E2E8F0; --hot:#B4372E;
+  --f-display:"Noto Serif SC","Songti SC",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --f-mono:"JetBrains Mono","Noto Sans SC",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --sheet:#171F28; --ink:#DCE4EC; --muted:#93A1B0; --line:#2C3745; --grid:rgba(127,167,232,.06);
+  --struct:#7FA7E8; --behav:#5CC29C; --inter:#E3A55B; --chip:#212B37; --hot:#F0857B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --sheet:#171F28; --ink:#DCE4EC; --muted:#93A1B0; --line:#2C3745; --grid:rgba(127,167,232,.06);
+  --struct:#7FA7E8; --behav:#5CC29C; --inter:#E3A55B; --chip:#212B37; --hot:#F0857B; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:900px;margin:0 auto;padding-inline:16px;padding-block:40px 64px;display:flex;flex-direction:column;gap:28px}
+header h1{font-family:var(--f-display);font-weight:900;font-size:clamp(30px,6vw,46px);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:.02em}
+header .kicker{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 8px}
+header p{max-width:64ch;margin:12px 0 0;color:var(--muted)}
+header strong{color:var(--ink)}
+
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.group{background:var(--sheet);border:1px solid var(--line);padding:16px 18px;min-width:0}
+.group h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}
+.group h2::before{content:"";width:10px;height:10px;background:var(--c)}
+.group p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.group ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.group a{display:inline-block;font-size:13px;padding:2px 9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid transparent}
+.group a:hover,.group a:focus-visible{border-color:var(--c);outline:none}
+.group a.is-hot{box-shadow:inset 0 -2px 0 var(--hot)}
+.st{--c:var(--struct)} .bh{--c:var(--behav)} .it{--c:var(--inter)}
+.legend{font-size:12.5px;color:var(--muted);margin:-8px 0 0}
+.legend span{box-shadow:inset 0 -2px 0 var(--hot);color:var(--ink);padding:0 3px}
+
+.sec-title{font-family:var(--f-display);font-size:22px;margin:16px 0 -8px;display:flex;align-items:baseline;gap:10px}
+.sec-title small{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:400;letter-spacing:.08em}
+
+.card{background:var(--sheet);border:1px solid var(--line);border-top:3px solid var(--c);padding:20px 20px 18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+.card-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.card-h .no{font-family:var(--f-mono);font-size:12px;color:var(--c);font-weight:600}
+.card-h h3{margin:0;font-family:var(--f-display);font-size:22px;line-height:1.3}
+.card-h .en{font-family:var(--f-mono);font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+.pill{font-size:12px;padding:0 8px;border:1px solid var(--c);color:var(--c)}
+.hot{font-size:12px;padding:0 8px;background:var(--hot);color:var(--sheet)}
+.q{margin:0;max-width:68ch}
+.q b{color:var(--c)}
+.fig{overflow-x:auto;border:1px dashed var(--line);padding:10px;background:var(--sheet)}
+.fig svg{display:block;width:100%;min-width:600px;height:auto}
+.notes{margin:0;padding-left:1.2em;font-size:14px;color:var(--muted);max-width:70ch}
+.notes li::marker{color:var(--c)}
+.notes b{color:var(--ink);font-weight:500}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--chip);padding:0 4px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+
+/* SVG drawing */
+.d text{font-family:var(--f-mono);font-size:11.5px;fill:var(--ink)}
+.d .b{font-family:var(--f-body);font-weight:700;font-size:13px}
+.d .cn{font-family:var(--f-body);font-size:12.5px}
+.d .m{fill:var(--muted);font-size:10.5px}
+.d .u{text-decoration:underline}
+.d .box{fill:var(--sheet);stroke:var(--ink);stroke-width:1.3}
+.d .ln{fill:none;stroke:var(--ink);stroke-width:1.3}
+.d .dash{stroke-dasharray:5 4}
+.d .life{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.d .solid{fill:var(--ink);stroke:none}
+.d .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.d .trace{fill:none;stroke:var(--c);stroke-width:2.4}
+.d .act{fill:var(--chip);stroke:var(--ink);stroke-width:1.2}
+.mk-line{fill:none;stroke:var(--ink);stroke-width:1.3}
+.mk-fill{fill:var(--ink)}
+.mk-hollow{fill:var(--sheet);stroke:var(--ink);stroke-width:1.3}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="aOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-line" d="M1,1 L9,5 L1,9"/></marker>
+    <marker id="aFill" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-fill" d="M0,1 L10,5 L0,9 z"/></marker>
+    <marker id="triH" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-hollow" d="M1,1 L13,7 L1,13 z"/></marker>
+    <marker id="triF" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-fill" d="M1,1 L13,7 L1,13 z"/></marker>
+    <marker id="dia" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-fill" d="M1,5 L9,1 L17,5 L9,9 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <p class="kicker">UML 2.5 · 14 Diagram Types</p>
+  <h1>UML 十四图图鉴</h1>
+  <p>全部 14 种图都用同一个例子：<strong>网上订餐系统</strong>（顾客点餐、在线付款、餐厅接单、骑手配送）。同一个系统，换一种图就是换一个角度去看它。每张图下面写了"它回答什么问题"和"看图要点"。</p>
+</header>
+
+<nav class="map" aria-label="目录">
+  <div class="group st"><h2>结构图 · 7 种</h2><p>系统<b>由什么组成</b>（静态，像建筑平面图）</p>
+    <ul>
+      <li><a class="is-hot" href="#class">类图</a></li><li><a href="#object">对象图</a></li><li><a href="#component">组件图</a></li>
+      <li><a href="#composite">组合结构图</a></li><li><a href="#package">包图</a></li><li><a href="#deployment">部署图</a></li><li><a href="#profile">扩展图</a></li>
+    </ul></div>
+  <div class="group bh"><h2>行为图 · 3 种</h2><p>系统<b>怎么运作</b>（动态，随时间变化）</p>
+    <ul><li><a class="is-hot" href="#usecase">用例图</a></li><li><a class="is-hot" href="#activity">活动图</a></li><li><a class="is-hot" href="#state">状态机图</a></li></ul></div>
+  <div class="group it"><h2>交互图 · 4 种</h2><p>行为图的子类，专看<b>对象之间怎么传消息</b></p>
+    <ul><li><a class="is-hot" href="#sequence">时序图</a></li><li><a href="#communication">通信图</a></li><li><a href="#timing">时间图</a></li><li><a href="#overview">交互概览图</a></li></ul></div>
+</nav>
+<p class="legend">带 <span>红色下划线</span> 的是课程和考试里最常出现的 5 种，建议优先掌握。</p>
+
+<!-- ================= STRUCTURE ================= -->
+<h2 class="sec-title">结构图 <small>STRUCTURE</small></h2>
+
+<article class="card st" id="class">
+  <div class="card-h"><span class="no">01</span><h3>类图<span class="en">Class Diagram</span></h3><span class="pill">结构图</span><span class="hot">常考</span></div>
+  <p class="q">回答：<b>系统里有哪些"类"，每个类有什么数据和功能，类与类之间什么关系？</b>这是写代码前最重要的设计图。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 305" role="img" aria-label="类图：顾客、订单、订单项、菜品、会员顾客">
+    <rect class="box" x="10" y="30" width="170" height="88"/><line class="ln" x1="10" y1="56" x2="180" y2="56"/><line class="ln" x1="10" y1="96" x2="180" y2="96"/>
+    <text class="b" x="95" y="48" text-anchor="middle">顾客 Customer</text>
+    <text x="18" y="72">- name: String</text><text x="18" y="90">- phone: String</text><text x="18" y="112">+ placeOrder(): Order</text>
+
+    <rect class="box" x="250" y="30" width="170" height="106"/><line class="ln" x1="250" y1="56" x2="420" y2="56"/><line class="ln" x1="250" y1="114" x2="420" y2="114"/>
+    <text class="b" x="335" y="48" text-anchor="middle">订单 Order</text>
+    <text x="258" y="72">- orderId: int</text><text x="258" y="90">- total: double</text><text x="258" y="108">- status: String</text><text x="258" y="130">+ pay(): boolean</text>
+
+    <rect class="box" x="495" y="30" width="170" height="70"/><line class="ln" x1="495" y1="56" x2="665" y2="56"/><line class="ln" x1="495" y1="78" x2="665" y2="78"/>
+    <text class="b" x="580" y="48" text-anchor="middle">订单项 OrderItem</text>
+    <text x="503" y="72">- qty: int</text><text x="503" y="94">+ subtotal(): double</text>
+
+    <rect class="box" x="495" y="200" width="170" height="76"/><line class="ln" x1="495" y1="226" x2="665" y2="226"/><line class="ln" x1="495" y1="266" x2="665" y2="266"/>
+    <text class="b" x="580" y="218" text-anchor="middle">菜品 MenuItem</text>
+    <text x="503" y="242">- name: String</text><text x="503" y="260">- price: double</text>
+
+    <rect class="box" x="10" y="220" width="170" height="70"/><line class="ln" x1="10" y1="246" x2="180" y2="246"/><line class="ln" x1="10" y1="268" x2="180" y2="268"/>
+    <text class="b" x="95" y="238" text-anchor="middle">会员 VIPCustomer</text>
+    <text x="18" y="262">- points: int</text><text x="18" y="284">+ discount(): double</text>
+
+    <path class="ln" d="M180,70 H250"/><text x="186" y="64">1</text><text x="246" y="64" text-anchor="end">0..*</text><text class="cn" x="215" y="88" text-anchor="middle">下单</text>
+    <path class="ln" d="M420,70 H495" marker-start="url(#dia)"/><text x="489" y="64" text-anchor="end">1..*</text><text class="cn" x="458" y="88" text-anchor="middle">组成</text>
+    <path class="ln" d="M580,100 V200"/><text x="588" y="116">*</text><text x="588" y="194">1</text><text class="cn" x="588" y="155">引用</text>
+    <path class="ln" d="M95,220 V118" marker-end="url(#triH)"/><text class="cn" x="103" y="172">继承</text>
+  </svg></div>
+  <ul class="notes">
+    <li><b>方框分三格</b>：类名 / 属性 / 方法。<code>-</code> 是私有 (private)，<code>+</code> 是公开 (public)。</li>
+    <li><b>空心三角箭头</b> = 继承：会员顾客"是一种"顾客。</li>
+    <li><b>实心菱形</b> = 组合：订单项不能脱离订单存在，订单删了它也没了。（空心菱形是"聚合"，部分可以独立存在。）</li>
+    <li><b>线两端的数字</b>是多重性：一个顾客可以有 0 到多个订单 (<code>0..*</code>)，每个订单只属于 1 个顾客。</li>
+  </ul>
+</article>
+
+<article class="card st" id="object">
+  <div class="card-h"><span class="no">02</span><h3>对象图<span class="en">Object Diagram</span></h3><span class="pill">结构图</span></div>
+  <p class="q">回答：<b>在某一个具体时刻，系统里实际存在哪些对象，它们的值是多少？</b>相当于给类图"拍一张快照"。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 255" role="img" aria-label="对象图：阿明的 1001 号订单">
+    <rect class="box" x="10" y="40" width="140" height="66"/><line class="ln" x1="10" y1="66" x2="150" y2="66"/>
+    <text class="u" x="80" y="58" text-anchor="middle">c1 : Customer</text><text x="18" y="84">name = "阿明"</text><text x="18" y="102">phone = "012-345"</text>
+
+    <rect class="box" x="200" y="40" width="160" height="84"/><line class="ln" x1="200" y1="66" x2="360" y2="66"/>
+    <text class="u" x="280" y="58" text-anchor="middle">o1001 : Order</text><text x="208" y="84">orderId = 1001</text><text x="208" y="102">total = 25.50</text><text x="208" y="120">status = "已付款"</text>
+
+    <rect class="box" x="410" y="20" width="120" height="50"/><line class="ln" x1="410" y1="46" x2="530" y2="46"/>
+    <text class="u" x="470" y="38" text-anchor="middle">i1 : OrderItem</text><text x="418" y="63">qty = 2</text>
+    <rect class="box" x="410" y="170" width="120" height="50"/><line class="ln" x1="410" y1="196" x2="530" y2="196"/>
+    <text class="u" x="470" y="188" text-anchor="middle">i2 : OrderItem</text><text x="418" y="213">qty = 1</text>
+
+    <rect class="box" x="560" y="20" width="115" height="68"/><line class="ln" x1="560" y1="46" x2="675" y2="46"/>
+    <text class="u" x="617" y="38" text-anchor="middle">m1 : MenuItem</text><text x="566" y="63">name = "椰浆饭"</text><text x="566" y="81">price = 8.50</text>
+    <rect class="box" x="560" y="170" width="115" height="68"/><line class="ln" x1="560" y1="196" x2="675" y2="196"/>
+    <text class="u" x="617" y="188" text-anchor="middle">m2 : MenuItem</text><text x="566" y="213">name = "炒粿条"</text><text x="566" y="231">price = 8.50</text>
+
+    <path class="ln" d="M150,73 H200 M360,60 L410,45 M360,100 L410,195 M530,45 H560 M530,195 H560"/>
+    <text class="m cn" x="10" y="160">2 × 8.50 + 1 × 8.50 = 25.50</text>
+  </svg></div>
+  <ul class="notes">
+    <li><b>名字带下划线</b>，格式是 <code>对象名 : 类名</code>，这是和类图最明显的区别。</li>
+    <li>只写<b>属性的具体值</b>，不写方法；连线也不写多重性，因为这里是真实的一对一连接。</li>
+    <li>常用来检查类图设计对不对：把真实数据代进去，看能不能画通。</li>
+  </ul>
+</article>
+
+<article class="card st" id="component">
+  <div class="card-h"><span class="no">03</span><h3>组件图<span class="en">Component Diagram</span></h3><span class="pill">结构图</span></div>
+  <p class="q">回答：<b>系统拆成了哪些可以独立替换的模块，它们通过什么接口互相依赖？</b></p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 285" role="img" aria-label="组件图：网页前端、订单服务、支付服务、菜单服务">
+    <g>
+      <rect class="box" x="20" y="100" width="140" height="60"/><rect class="box" x="134" y="106" width="16" height="20"/><rect class="box" x="130" y="110" width="8" height="4"/><rect class="box" x="130" y="118" width="8" height="4"/>
+      <text class="m" x="80" y="124" text-anchor="middle">«component»</text><text class="b" x="80" y="144" text-anchor="middle">网页前端</text>
+    </g>
+    <g>
+      <rect class="box" x="260" y="100" width="140" height="60"/><rect class="box" x="374" y="106" width="16" height="20"/><rect class="box" x="370" y="110" width="8" height="4"/><rect class="box" x="370" y="118" width="8" height="4"/>
+      <text class="m" x="320" y="124" text-anchor="middle">«component»</text><text class="b" x="320" y="144" text-anchor="middle">订单服务</text>
+    </g>
+    <g>
+      <rect class="box" x="520" y="40" width="140" height="60"/><rect class="box" x="634" y="46" width="16" height="20"/><rect class="box" x="630" y="50" width="8" height="4"/><rect class="box" x="630" y="58" width="8" height="4"/>
+      <text class="m" x="580" y="64" text-anchor="middle">«component»</text><text class="b" x="580" y="84" text-anchor="middle">支付服务</text>
+    </g>
+    <g>
+      <rect class="box" x="520" y="190" width="140" height="60"/><rect class="box" x="634" y="196" width="16" height="20"/><rect class="box" x="630" y="200" width="8" height="4"/><rect class="box" x="630" y="208" width="8" height="4"/>
+      <text class="m" x="580" y="214" text-anchor="middle">«component»</text><text class="b" x="580" y="234" text-anchor="middle">菜单服务</text>
+    </g>
+    <path class="ln" d="M160,130 H207 M218,119 A11,11 0 0,0 218,141 M260,130 H225"/><circle class="box" cx="218" cy="130" r="7"/><text x="218" y="110" text-anchor="middle">IOrder</text>
+    <path class="ln" d="M400,115 H440 V70 H471 M482,59 A11,11 0 0,0 482,81 M520,70 H489"/><circle class="box" cx="482" cy="70" r="7"/><text x="482" y="50" text-anchor="middle">IPayment</text>
+    <path class="ln" d="M400,145 H440 V220 H471 M482,209 A11,11 0 0,0 482,231 M520,220 H489"/><circle class="box" cx="482" cy="220" r="7"/><text x="482" y="200" text-anchor="middle">IMenu</text>
+    <text class="m cn" x="20" y="275">圆球 ○ = 提供的接口　　半圆 ⊂ = 需要的接口　　球插进插座 = 两个组件接上了</text>
+  </svg></div>
+  <ul class="notes">
+    <li>方框右上角的<b>小图标</b>表示"组件"，也可以只写 <code>«component»</code>。</li>
+    <li><b>棒棒糖 (球)</b> 是组件对外提供的接口，<b>插座 (半圆)</b> 是它需要别人提供的接口。</li>
+    <li>好处：只要接口不变，比如把支付服务从 A 公司换成 B 公司，订单服务完全不用改。</li>
+  </ul>
+</article>
+
+<article class="card st" id="composite">
+  <div class="card-h"><span class="no">04</span><h3>组合结构图<span class="en">Composite Structure Diagram</span></h3><span class="pill">结构图</span></div>
+  <p class="q">回答：<b>把一个类或组件"打开"，它内部由哪些部件组成，部件之间怎么连？</b></p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 270" role="img" aria-label="组合结构图：订单服务内部">
+    <rect class="box" x="40" y="20" width="600" height="230"/><line class="ln" x1="40" y1="48" x2="640" y2="48"/>
+    <text class="b" x="340" y="40" text-anchor="middle">订单服务 OrderService</text>
+    <rect class="box" x="80" y="110" width="150" height="56"/><text class="cn" x="155" y="143" text-anchor="middle">ctrl : 订单控制器</text>
+    <rect class="box" x="270" y="110" width="150" height="56"/><text class="cn" x="345" y="143" text-anchor="middle">calc : 价格计算器</text>
+    <rect class="box" x="460" y="110" width="150" height="56"/><text class="cn" x="535" y="143" text-anchor="middle">repo : 订单仓库</text>
+    <path class="ln" d="M46,138 H80 M230,138 H270 M420,138 H460 M610,138 H634"/>
+    <rect class="solid" x="34" y="132" width="12" height="12"/><rect class="solid" x="634" y="132" width="12" height="12"/>
+    <text class="m" x="58" y="190">端口 in</text><text class="m" x="622" y="190" text-anchor="end">端口 db</text>
+    <text class="m cn" x="340" y="228" text-anchor="middle">部件 (Part) 写成 名称 : 类型　　边框上的小方块是端口 (Port)</text>
+  </svg></div>
+  <ul class="notes">
+    <li>大框是<b>被拆开的那个类</b>，里面的小框是它的<b>部件</b>。</li>
+    <li>边框上的<b>小方块 = 端口</b>，外部只能通过端口和内部打交道：网页请求从 in 进来，数据从 db 出去存库。</li>
+    <li>比类图更"微观"，一般在设计复杂模块时才会用。</li>
+  </ul>
+</article>
+
+<article class="card st" id="package">
+  <div class="card-h"><span class="no">05</span><h3>包图<span class="en">Package Diagram</span></h3><span class="pill">结构图</span></div>
+  <p class="q">回答：<b>大量的类怎么分组归档，各组之间谁依赖谁？</b>像电脑里的文件夹结构。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 330" role="img" aria-label="包图：用户界面、业务逻辑、数据访问、外部集成">
+    <rect class="box" x="250" y="10" width="70" height="18"/><rect class="box" x="250" y="28" width="180" height="62"/>
+    <text class="b" x="340" y="52" text-anchor="middle">用户界面 UI</text><text class="m cn" x="340" y="74" text-anchor="middle">订单页面 · 菜单页面</text>
+    <rect class="box" x="250" y="125" width="70" height="18"/><rect class="box" x="250" y="143" width="180" height="62"/>
+    <text class="b" x="340" y="167" text-anchor="middle">业务逻辑 Business</text><text class="m cn" x="340" y="189" text-anchor="middle">订单 · 支付 · 菜单</text>
+    <rect class="box" x="40" y="250" width="70" height="18"/><rect class="box" x="40" y="268" width="200" height="56"/>
+    <text class="b" x="140" y="290" text-anchor="middle">数据访问 Data</text><text class="m" x="140" y="312" text-anchor="middle">OrderRepo · MenuRepo</text>
+    <rect class="box" x="440" y="250" width="70" height="18"/><rect class="box" x="440" y="268" width="200" height="56"/>
+    <text class="b" x="540" y="290" text-anchor="middle">外部集成 Integration</text><text class="m cn" x="540" y="312" text-anchor="middle">支付网关 · 短信通知</text>
+    <path class="ln dash" d="M340,90 V124" marker-end="url(#aOpen)"/><text class="m" x="348" y="112">«use»</text>
+    <path class="ln dash" d="M290,205 L172,249" marker-end="url(#aOpen)"/><text class="m" x="222" y="220" text-anchor="end">«use»</text>
+    <path class="ln dash" d="M390,205 L508,249" marker-end="url(#aOpen)"/><text class="m" x="458" y="220">«use»</text>
+  </svg></div>
+  <ul class="notes">
+    <li><b>带小标签的文件夹形状</b> = 一个包。里面可以放类、甚至别的包。</li>
+    <li><b>虚线箭头</b> = 依赖：业务逻辑"用到了"数据访问。箭头方向是从使用者指向被使用者。</li>
+    <li>这张图展示的是经典的<b>分层架构</b>：上层依赖下层，下层不应该反过来依赖上层。</li>
+  </ul>
+</article>
+
+<article class="card st" id="deployment">
+  <div class="card-h"><span class="no">06</span><h3>部署图<span class="en">Deployment Diagram</span></h3><span class="pill">结构图</span></div>
+  <p class="q">回答：<b>软件最后装在哪些机器上，机器之间用什么方式连接？</b>这是 UML 里最接近"物理视角"的图，和物理 DFD 的思路很像。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 290" role="img" aria-label="部署图：手机、Web 服务器、数据库服务器、支付网关">
+    <path class="box" d="M20,70 L32,58 H182 L170,70 Z M170,70 L182,58 V168 L170,180 Z"/><rect class="box" x="20" y="70" width="150" height="110"/>
+    <text class="m" x="95" y="90" text-anchor="middle">«device»</text><text class="b" x="95" y="108" text-anchor="middle">顾客手机</text>
+    <rect class="box" x="35" y="122" width="120" height="44"/><path class="ln" d="M145,122 L155,132"/>
+    <text class="m" x="95" y="139" text-anchor="middle">«artifact»</text><text class="cn" x="95" y="157" text-anchor="middle">订餐 App</text>
+
+    <path class="box" d="M240,70 L252,58 H442 L430,70 Z M430,70 L442,58 V228 L430,240 Z"/><rect class="box" x="240" y="70" width="190" height="170"/>
+    <text class="m" x="335" y="90" text-anchor="middle">«device»</text><text class="b" x="335" y="108" text-anchor="middle">Web 服务器</text>
+    <rect class="box" x="255" y="120" width="160" height="108"/>
+    <text class="m" x="335" y="137" text-anchor="middle">«executionEnvironment»</text><text x="335" y="154" text-anchor="middle">Node.js</text>
+    <rect class="box" x="270" y="166" width="130" height="46"/><path class="ln" d="M390,166 L400,176"/>
+    <text class="m" x="335" y="184" text-anchor="middle">«artifact»</text><text x="335" y="202" text-anchor="middle">order-api.js</text>
+
+    <path class="box" d="M510,40 L522,28 H672 L660,40 Z M660,40 L672,28 V128 L660,140 Z"/><rect class="box" x="510" y="40" width="150" height="100"/>
+    <text class="m" x="585" y="58" text-anchor="middle">«device»</text><text class="b" x="585" y="76" text-anchor="middle">数据库服务器</text>
+    <rect class="box" x="525" y="88" width="120" height="42"/><path class="ln" d="M635,88 L645,98"/>
+    <text class="m" x="585" y="104" text-anchor="middle">«database»</text><text class="cn" x="585" y="122" text-anchor="middle">MySQL 订单表</text>
+
+    <path class="box" d="M510,190 L522,178 H672 L660,190 Z M660,190 L672,178 V248 L660,260 Z"/><rect class="box" x="510" y="190" width="150" height="70"/>
+    <text class="m" x="585" y="210" text-anchor="middle">«external»</text><text class="b" x="585" y="230" text-anchor="middle">支付网关</text><text class="m cn" x="585" y="248" text-anchor="middle">第三方服务</text>
+
+    <path class="ln" d="M182,125 H240"/><text x="211" y="117" text-anchor="middle">HTTPS</text>
+    <path class="ln" d="M442,95 H510"/><text x="476" y="87" text-anchor="middle">TCP 3306</text>
+    <path class="ln" d="M442,215 H510"/><text x="476" y="207" text-anchor="middle">HTTPS</text>
+  </svg></div>
+  <ul class="notes">
+    <li><b>立体方块</b> = 节点 (Node)，就是一台真实的设备或运行环境。</li>
+    <li>节点里面的<b>折角小框</b> = 制品 (Artifact)，就是真正被部署的文件：App、程序、数据库。</li>
+    <li><b>连线上写通信协议</b>，比如 HTTPS、TCP 端口号。</li>
+  </ul>
+</article>
+
+<article class="card st" id="profile">
+  <div class="card-h"><span class="no">07</span><h3>扩展图<span class="en">Profile Diagram</span></h3><span class="pill">结构图</span></div>
+  <p class="q">回答：<b>标准 UML 的符号不够用时，怎么为自己的领域定义新的"标签"？</b>这是最少用到的一种，了解即可。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 285" role="img" aria-label="扩展图：实体和微服务两个构造型">
+    <rect class="box" x="20" y="10" width="170" height="20"/><text x="28" y="25">«profile» <tspan class="cn">订餐建模扩展</tspan></text>
+    <rect class="box" x="20" y="30" width="640" height="240"/>
+    <rect class="box" x="60" y="60" width="180" height="50"/><text class="m" x="150" y="80" text-anchor="middle">«metaclass»</text><text class="b" x="150" y="100" text-anchor="middle">Class</text>
+    <rect class="box" x="60" y="170" width="180" height="76"/><line class="ln" x1="60" y1="214" x2="240" y2="214"/>
+    <text class="m" x="150" y="188" text-anchor="middle">«stereotype»</text><text class="b" x="150" y="206" text-anchor="middle">实体 Entity</text><text x="70" y="234">tableName: String</text>
+    <path class="ln" d="M150,170 V111" marker-end="url(#triF)"/><text class="m cn" x="158" y="145">扩展</text>
+
+    <rect class="box" x="420" y="60" width="180" height="50"/><text class="m" x="510" y="80" text-anchor="middle">«metaclass»</text><text class="b" x="510" y="100" text-anchor="middle">Component</text>
+    <rect class="box" x="420" y="170" width="180" height="76"/><line class="ln" x1="420" y1="214" x2="600" y2="214"/>
+    <text class="m" x="510" y="188" text-anchor="middle">«stereotype»</text><text class="b" x="510" y="206" text-anchor="middle">微服务 Microservice</text><text x="430" y="234">port: Integer</text>
+    <path class="ln" d="M510,170 V111" marker-end="url(#triF)"/><text class="m cn" x="518" y="145">扩展</text>
+  </svg></div>
+  <ul class="notes">
+    <li><code>«metaclass»</code> 是 UML 自带的元素类型，<code>«stereotype»</code> 是你新定义的<b>构造型</b>。</li>
+    <li><b>实心三角箭头</b> = 扩展：给"类"增加一种叫"实体"的新标签，并附带 tableName 属性。</li>
+    <li>之后在类图里就能写 <code>«Entity» 订单</code>，读图的人马上知道它会对应一张数据库表。</li>
+  </ul>
+</article>
+
+<!-- ================= BEHAVIOUR ================= -->
+<h2 class="sec-title">行为图 <small>BEHAVIOUR</small></h2>
+
+<article class="card bh" id="usecase">
+  <div class="card-h"><span class="no">08</span><h3>用例图<span class="en">Use Case Diagram</span></h3><span class="pill">行为图</span><span class="hot">常考</span></div>
+  <p class="q">回答：<b>谁会用这个系统，他们能用它做哪些事？</b>需求阶段第一张图，作用很像 DFD 的上下文图：先划清系统边界。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 335" role="img" aria-label="用例图：顾客、餐厅、支付网关与七个用例">
+    <rect class="box" x="140" y="8" width="400" height="318"/><text class="b" x="152" y="28">网上订餐系统</text>
+    <g class="cn">
+      <ellipse class="box" cx="240" cy="62" rx="62" ry="21"/><text class="cn" x="240" y="66" text-anchor="middle">浏览菜单</text>
+      <ellipse class="box" cx="240" cy="135" rx="62" ry="21"/><text class="cn" x="240" y="139" text-anchor="middle">下订单</text>
+      <ellipse class="box" cx="240" cy="212" rx="62" ry="21"/><text class="cn" x="240" y="216" text-anchor="middle">使用优惠券</text>
+      <ellipse class="box" cx="240" cy="290" rx="62" ry="21"/><text class="cn" x="240" y="294" text-anchor="middle">在线付款</text>
+      <ellipse class="box" cx="450" cy="62" rx="62" ry="21"/><text class="cn" x="450" y="66" text-anchor="middle">接单</text>
+      <ellipse class="box" cx="450" cy="135" rx="62" ry="21"/><text class="cn" x="450" y="139" text-anchor="middle">验证身份</text>
+      <ellipse class="box" cx="450" cy="205" rx="62" ry="21"/><text class="cn" x="450" y="209" text-anchor="middle">更新菜单</text>
+    </g>
+    <g class="ln"><circle cx="60" cy="132" r="9"/><path d="M60,141 V165 M46,148 H74 M60,165 L49,182 M60,165 L71,182"/></g><text class="cn" x="60" y="200" text-anchor="middle">顾客</text>
+    <g class="ln"><circle cx="620" cy="92" r="9"/><path d="M620,101 V125 M606,108 H634 M620,125 L609,142 M620,125 L631,142"/></g><text class="cn" x="620" y="160" text-anchor="middle">餐厅</text>
+    <g class="ln"><circle cx="620" cy="262" r="9"/><path d="M620,271 V295 M606,278 H634 M620,295 L609,312 M620,295 L631,312"/></g><text class="cn" x="620" y="328" text-anchor="middle">支付网关</text>
+    <path class="ln" d="M78,146 L180,68 M78,150 L178,135 M76,160 L184,282 M604,104 L511,66 M604,114 L508,198 M604,290 H302"/>
+    <path class="ln dash" d="M302,135 H387" marker-end="url(#aOpen)"/><text class="m" x="345" y="127" text-anchor="middle">«include»</text>
+    <path class="ln dash" d="M240,191 V157" marker-end="url(#aOpen)"/><text class="m" x="248" y="178">«extend»</text>
+  </svg></div>
+  <ul class="notes">
+    <li><b>小人</b> = 参与者 (Actor)，在系统框<b>外面</b>；<b>椭圆</b> = 用例，写成"动词 + 名词"，在框<b>里面</b>。</li>
+    <li><code>«include»</code> 必须包含：每次下订单<b>一定会</b>验证身份。箭头指向被包含的用例。</li>
+    <li><code>«extend»</code> 可选扩展：下订单时<b>有时候</b>会用优惠券。箭头指向基础用例（下订单）。这两个方向最容易考错。</li>
+  </ul>
+</article>
+
+<article class="card bh" id="activity">
+  <div class="card-h"><span class="no">09</span><h3>活动图<span class="en">Activity Diagram</span></h3><span class="pill">行为图</span><span class="hot">常考</span></div>
+  <p class="q">回答：<b>一件事从开始到结束要经过哪些步骤，在哪里分岔，哪些步骤可以同时进行，每一步由谁负责？</b></p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 610" role="img" aria-label="活动图：带泳道的下单流程">
+    <rect class="box" x="10" y="10" width="660" height="590"/><path class="ln" d="M10,40 H670 M230,10 V600 M450,10 V600"/>
+    <text class="b" x="120" y="30" text-anchor="middle">顾客</text><text class="b" x="340" y="30" text-anchor="middle">订餐系统</text><text class="b" x="560" y="30" text-anchor="middle">餐厅</text>
+    <circle class="solid" cx="120" cy="65" r="9"/>
+    <path class="ln" d="M120,74 V91" marker-end="url(#aOpen)"/>
+    <rect class="act" x="60" y="92" width="120" height="34" rx="17"/><text class="cn" x="120" y="114" text-anchor="middle">选择菜品</text>
+    <path class="ln" d="M120,126 V151" marker-end="url(#aOpen)"/>
+    <rect class="act" x="60" y="152" width="120" height="34" rx="17"/><text class="cn" x="120" y="174" text-anchor="middle">提交订单</text>
+    <path class="ln" d="M120,186 V215 H279" marker-end="url(#aOpen)"/>
+    <rect class="act" x="280" y="198" width="120" height="34" rx="17"/><text class="cn" x="340" y="220" text-anchor="middle">检查库存</text>
+    <path class="ln" d="M340,232 V263" marker-end="url(#aOpen)"/>
+    <path class="box" d="M340,264 L356,280 L340,296 L324,280 Z"/>
+    <path class="ln" d="M324,280 H30 V109 H59" marker-end="url(#aOpen)"/><text class="cn" x="316" y="273" text-anchor="end">[缺货]</text>
+    <path class="ln" d="M340,296 V327" marker-end="url(#aOpen)"/><text class="cn" x="348" y="316">[有货]</text>
+    <rect class="act" x="280" y="328" width="120" height="34" rx="17"/><text class="cn" x="340" y="350" text-anchor="middle">生成账单</text>
+    <path class="ln" d="M280,345 H120 V384" marker-end="url(#aOpen)"/>
+    <rect class="act" x="60" y="385" width="120" height="34" rx="17"/><text class="cn" x="120" y="407" text-anchor="middle">在线付款</text>
+    <path class="ln" d="M120,419 V444" marker-end="url(#aOpen)"/>
+    <rect class="solid" x="100" y="445" width="520" height="6"/>
+    <path class="ln" d="M340,451 V479 M560,451 V479" marker-end="url(#aOpen)"/>
+    <rect class="act" x="280" y="480" width="120" height="34" rx="17"/><text class="cn" x="340" y="502" text-anchor="middle">发送确认短信</text>
+    <rect class="act" x="500" y="480" width="120" height="34" rx="17"/><text class="cn" x="560" y="502" text-anchor="middle">准备餐点</text>
+    <path class="ln" d="M340,514 V539 M560,514 V539" marker-end="url(#aOpen)"/>
+    <rect class="solid" x="280" y="540" width="340" height="6"/>
+    <path class="ln" d="M450,546 V568" marker-end="url(#aOpen)"/>
+    <circle class="box" cx="450" cy="580" r="11"/><circle class="solid" cx="450" cy="580" r="6"/>
+  </svg></div>
+  <ul class="notes">
+    <li><b>实心圆</b> = 开始；<b>牛眼 (圆里套实心圆)</b> = 结束；<b>圆角矩形</b> = 一个动作。</li>
+    <li><b>菱形</b> = 判断分支，出口写条件 <code>[缺货]</code> / <code>[有货]</code>，方括号叫"守卫条件"。</li>
+    <li><b>粗黑横杠</b>：上面那根是"分叉"(fork)，之后两件事<b>同时</b>进行；下面那根是"汇合"(join)，两件事都做完才往下走。</li>
+    <li><b>泳道</b>：三列分别是顾客、系统、餐厅，一眼看出每一步谁负责。</li>
+  </ul>
+</article>
+
+<article class="card bh" id="state">
+  <div class="card-h"><span class="no">10</span><h3>状态机图<span class="en">State Machine Diagram</span></h3><span class="pill">行为图</span><span class="hot">常考</span></div>
+  <p class="q">回答：<b>一个对象一生会经历哪些状态，什么事件让它从一个状态变到另一个状态？</b>这里画的是一张"订单"的一生。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 240" role="img" aria-label="状态机图：订单的状态变化">
+    <circle class="solid" cx="25" cy="80" r="8"/><path class="ln" d="M33,80 H54" marker-end="url(#aOpen)"/>
+    <rect class="box" x="55" y="60" width="110" height="40" rx="12"/><text class="cn" x="110" y="84" text-anchor="middle">待付款</text>
+    <rect class="box" x="205" y="60" width="110" height="40" rx="12"/><text class="cn" x="260" y="84" text-anchor="middle">已付款</text>
+    <rect class="box" x="355" y="60" width="110" height="40" rx="12"/><text class="cn" x="410" y="84" text-anchor="middle">制作中</text>
+    <rect class="box" x="505" y="60" width="110" height="40" rx="12"/><text class="cn" x="560" y="84" text-anchor="middle">配送中</text>
+    <rect class="box" x="505" y="170" width="110" height="40" rx="12"/><text class="cn" x="560" y="194" text-anchor="middle">已完成</text>
+    <rect class="box" x="130" y="170" width="110" height="40" rx="12"/><text class="cn" x="185" y="194" text-anchor="middle">已取消</text>
+    <path class="ln" d="M165,80 H204" marker-end="url(#aOpen)"/><text class="m cn" x="185" y="70" text-anchor="middle">付款成功</text>
+    <path class="ln" d="M315,80 H354" marker-end="url(#aOpen)"/><text class="m cn" x="335" y="70" text-anchor="middle">接单</text>
+    <path class="ln" d="M465,80 H504" marker-end="url(#aOpen)"/><text class="m cn" x="485" y="70" text-anchor="middle">骑手取餐</text>
+    <path class="ln" d="M560,100 V169" marker-end="url(#aOpen)"/><text class="m cn" x="568" y="140">送达</text>
+    <path class="ln" d="M110,100 L159,169" marker-end="url(#aOpen)"/><text class="m cn" x="126" y="140" text-anchor="end">超时 / 用户取消</text>
+    <path class="ln" d="M260,100 L211,169" marker-end="url(#aOpen)"/><text class="m cn" x="244" y="140">拒单 / 退款</text>
+    <path class="ln" d="M615,190 H644" marker-end="url(#aOpen)"/><circle class="box" cx="657" cy="190" r="11"/><circle class="solid" cx="657" cy="190" r="6"/>
+    <path class="ln" d="M130,190 H96" marker-end="url(#aOpen)"/><circle class="box" cx="83" cy="190" r="11"/><circle class="solid" cx="83" cy="190" r="6"/>
+  </svg></div>
+  <ul class="notes">
+    <li><b>圆角矩形</b> = 状态（是一种"情况"，用形容词或名词，如"已付款"）。</li>
+    <li><b>箭头上的文字</b> = 触发转换的事件。完整写法是 <code>事件 [条件] / 动作</code>，例如 <code>拒单 / 退款</code>。</li>
+    <li>和活动图的区别：活动图看<b>一个流程的步骤</b>，状态机图看<b>一个对象的状态变化</b>。</li>
+  </ul>
+</article>
+
+<!-- ================= INTERACTION ================= -->
+<h2 class="sec-title">交互图 <small>INTERACTION</small></h2>
+
+<article class="card it" id="sequence">
+  <div class="card-h"><span class="no">11</span><h3>时序图<span class="en">Sequence Diagram</span></h3><span class="pill">交互图</span><span class="hot">常考</span></div>
+  <p class="q">回答：<b>完成一件事时，各个对象按什么时间顺序互相发了哪些消息？</b>时间从上往下流。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 420" role="img" aria-label="时序图：下单与付款">
+    <g class="ln"><circle cx="80" cy="22" r="8"/><path d="M80,30 V48 M68,36 H92 M80,48 L71,60 M80,48 L89,60"/></g><text class="cn" x="80" y="76" text-anchor="middle">顾客</text>
+    <rect class="box" x="185" y="30" width="130" height="34"/><text class="cn" x="250" y="52" text-anchor="middle">:订单页面</text>
+    <rect class="box" x="365" y="30" width="130" height="34"/><text class="cn" x="430" y="52" text-anchor="middle">:订单服务</text>
+    <rect class="box" x="535" y="30" width="130" height="34"/><text class="cn" x="600" y="52" text-anchor="middle">:支付网关</text>
+    <path class="life" d="M80,84 V405 M250,64 V405 M430,64 V405 M600,64 V405"/>
+    <rect class="box" x="245" y="100" width="10" height="280"/><rect class="box" x="425" y="140" width="10" height="222"/><rect class="box" x="595" y="180" width="10" height="40"/>
+
+    <path class="ln" d="M80,100 H244" marker-end="url(#aFill)"/><text class="cn" x="162" y="93" text-anchor="middle">1: 提交订单(菜品)</text>
+    <path class="ln" d="M255,140 H424" marker-end="url(#aFill)"/><text x="340" y="133" text-anchor="middle">2: createOrder(items)</text>
+    <path class="ln" d="M435,180 H594" marker-end="url(#aFill)"/><text class="cn" x="515" y="173" text-anchor="middle">3: 请求付款(金额)</text>
+    <path class="ln dash" d="M595,220 H436" marker-end="url(#aOpen)"/><text class="cn" x="515" y="213" text-anchor="middle">4: 付款结果</text>
+
+    <rect class="ln" x="30" y="240" width="460" height="145"/><path class="box" d="M30,240 H72 V252 L64,260 H30 Z"/><text class="b" x="37" y="255" style="font-size:11px">alt</text>
+    <text class="cn m" x="95" y="278">[付款成功]</text>
+    <path class="ln dash" d="M425,292 H256" marker-end="url(#aOpen)"/><text class="cn" x="340" y="285" text-anchor="middle">5: 订单号</text>
+    <path class="ln dash" d="M245,315 H81" marker-end="url(#aOpen)"/><text class="cn" x="162" y="308" text-anchor="middle">6: 显示订单确认</text>
+    <path class="ln dash" d="M30,330 H490"/>
+    <text class="cn m" x="95" y="348">[付款失败]</text>
+    <path class="ln dash" d="M425,355 H256" marker-end="url(#aOpen)"/><text class="cn" x="340" y="348" text-anchor="middle">7: 错误信息</text>
+    <path class="ln dash" d="M245,375 H81" marker-end="url(#aOpen)"/><text class="cn" x="162" y="369" text-anchor="middle">8: 提示重新付款</text>
+  </svg></div>
+  <ul class="notes">
+    <li>顶部是参与的对象，往下的<b>虚线</b>叫生命线；生命线上的<b>细长矩形</b>表示对象正在工作（激活）。</li>
+    <li><b>实线 + 实心箭头</b> = 发出请求（同步消息）；<b>虚线 + 开口箭头</b> = 返回结果。</li>
+    <li><b>alt 框</b> = 二选一（相当于 if / else），用虚线隔开两种情况。还有 <code>loop</code>（循环）和 <code>opt</code>（可选）框。</li>
+  </ul>
+</article>
+
+<article class="card it" id="communication">
+  <div class="card-h"><span class="no">12</span><h3>通信图<span class="en">Communication Diagram</span></h3><span class="pill">交互图</span></div>
+  <p class="q">回答：<b>哪些对象之间有连接，消息沿着这些连接怎么传？</b>内容和时序图相同，但重点是"谁连着谁"，而不是时间先后。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 300" role="img" aria-label="通信图：下单时的消息传递">
+    <g class="ln"><circle cx="55" cy="125" r="9"/><path d="M55,134 V158 M41,141 H69 M55,158 L44,175 M55,158 L66,175"/></g><text class="cn" x="55" y="193" text-anchor="middle">顾客</text>
+    <rect class="box" x="160" y="132" width="130" height="36"/><text class="cn" x="225" y="155" text-anchor="middle">:订单页面</text>
+    <rect class="box" x="380" y="132" width="130" height="36"/><text class="cn" x="445" y="155" text-anchor="middle">:订单服务</text>
+    <rect class="box" x="540" y="40" width="130" height="36"/><text class="cn" x="605" y="63" text-anchor="middle">:支付网关</text>
+    <rect class="box" x="540" y="226" width="130" height="36"/><text class="cn" x="605" y="249" text-anchor="middle">:餐厅端</text>
+    <path class="ln" d="M72,150 H160 M290,150 H380 M510,140 L560,76 M510,160 L560,226"/>
+    <text class="cn" x="116" y="122" text-anchor="middle">1: 提交订单</text><path class="ln" d="M98,132 H134" marker-end="url(#aFill)"/>
+    <text x="335" y="122" text-anchor="middle">1.1: createOrder()</text><path class="ln" d="M317,132 H353" marker-end="url(#aFill)"/>
+    <text class="cn" x="524" y="100" text-anchor="end">1.1.1: 请求付款</text><path class="ln" d="M510,124 L528,101" marker-end="url(#aFill)"/>
+    <text class="cn" x="522" y="214" text-anchor="end">1.1.2: 通知新订单</text><path class="ln" d="M510,178 L528,202" marker-end="url(#aFill)"/>
+    <text class="m cn" x="20" y="285">编号就是顺序：1 → 1.1 → 1.1.1 → 1.1.2（小数点表示"在上一条消息里面发出的"）</text>
+  </svg></div>
+  <ul class="notes">
+    <li>对象可以<b>随意摆放</b>，连线表示它们之间有关联；消息写在连线旁边，配一个小箭头表示方向。</li>
+    <li>没有时间轴，所以<b>靠编号表示先后</b>。</li>
+    <li>时序图和通信图可以互相转换，考试有时会让你把一种改画成另一种。</li>
+  </ul>
+</article>
+
+<article class="card it" id="timing">
+  <div class="card-h"><span class="no">13</span><h3>时间图<span class="en">Timing Diagram</span></h3><span class="pill">交互图</span></div>
+  <p class="q">回答：<b>在一条真实的时间轴上，每个对象在什么时间点处于什么状态，有没有时间限制？</b></p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 335" role="img" aria-label="时间图：订单与骑手在40分钟内的状态">
+    <path class="ln" d="M194.5,15 V25 M598.75,15 V25 M194.5,20 H598.75"/><text class="m cn" x="396" y="12" text-anchor="middle">{ 付款 → 送达 ≤ 35 分钟 }</text>
+    <rect class="ln" x="10" y="28" width="655" height="262"/><path class="ln" d="M10,190 H665 M165,28 V290"/>
+    <text class="b" x="18" y="110">:订单</text><text class="b" x="18" y="250">:骑手</text>
+    <g class="cn">
+      <text class="cn" x="158" y="49" text-anchor="end">已完成</text><text class="cn" x="158" y="79" text-anchor="end">配送中</text><text class="cn" x="158" y="109" text-anchor="end">制作中</text><text class="cn" x="158" y="139" text-anchor="end">已付款</text><text class="cn" x="158" y="169" text-anchor="end">待付款</text>
+      <text class="cn" x="158" y="219" text-anchor="end">配送中</text><text class="cn" x="158" y="249" text-anchor="end">前往餐厅</text><text class="cn" x="158" y="279" text-anchor="end">空闲</text>
+    </g>
+    <path class="grid" d="M170,45 H660 M170,75 H660 M170,105 H660 M170,135 H660 M170,165 H660 M170,215 H660 M170,245 H660 M170,275 H660"/>
+    <path class="trace" d="M170,165 H194.5 V135 H231 V105 H415 V75 H598.75 V45 H660"/>
+    <path class="trace" d="M170,275 H317 V245 H415 V215 H598.75 V275 H660"/>
+    <path class="ln" d="M170,300 H660 M170,296 V304 M292.5,296 V304 M415,296 V304 M537.5,296 V304 M660,296 V304"/>
+    <text x="170" y="316" text-anchor="middle">0</text><text x="292.5" y="316" text-anchor="middle">10</text><text x="415" y="316" text-anchor="middle">20</text><text x="537.5" y="316" text-anchor="middle">30</text><text x="660" y="316" text-anchor="end">40</text>
+    <text class="m cn" x="415" y="331" text-anchor="middle">时间（分钟）</text>
+  </svg></div>
+  <ul class="notes">
+    <li>横轴是<b>真实时间</b>，每个对象一条带子，<b>折线的高低</b>表示它当时处于哪个状态。</li>
+    <li>可以对齐看：第 20 分钟订单变成"配送中"的同时，骑手也进入"配送中"。</li>
+    <li>大括号 <code>{ }</code> 是<b>时间约束</b>。常用于嵌入式、实时系统；一般商业系统很少画。</li>
+  </ul>
+</article>
+
+<article class="card it" id="overview">
+  <div class="card-h"><span class="no">14</span><h3>交互概览图<span class="en">Interaction Overview Diagram</span></h3><span class="pill">交互图</span></div>
+  <p class="q">回答：<b>多个交互（多张时序图）之间按什么流程串起来？</b>它是活动图和时序图的混合体。</p>
+  <div class="fig"><svg class="d" viewBox="0 0 680 285" role="img" aria-label="交互概览图：浏览菜单、提交订单、付款判断、通知餐厅">
+    <rect class="ln" x="5" y="5" width="670" height="275"/><path class="box" d="M5,5 H125 V19 L115,29 H5 Z"/><text class="cn" x="12" y="22" style="font-size:11.5px">sd 网上订餐</text>
+    <circle class="solid" cx="35" cy="120" r="8"/><path class="ln" d="M43,120 H64" marker-end="url(#aOpen)"/>
+    <rect class="box" x="65" y="95" width="120" height="50"/><path class="box" d="M65,95 H97 V105 L91,111 H65 Z"/><text class="m" x="70" y="107">ref</text><text class="cn" x="125" y="132" text-anchor="middle">浏览菜单</text>
+    <path class="ln" d="M185,120 H224" marker-end="url(#aOpen)"/>
+    <rect class="box" x="225" y="95" width="120" height="50"/><path class="box" d="M225,95 H257 V105 L251,111 H225 Z"/><text class="m" x="230" y="107">ref</text><text class="cn" x="285" y="132" text-anchor="middle">提交订单</text>
+    <path class="ln" d="M345,120 H383" marker-end="url(#aOpen)"/>
+    <path class="box" d="M400,104 L416,120 L400,136 L384,120 Z"/>
+    <path class="ln" d="M416,120 H454" marker-end="url(#aOpen)"/><text class="m cn" x="436" y="108" text-anchor="middle">[成功]</text>
+    <rect class="box" x="455" y="95" width="140" height="50"/><path class="box" d="M455,95 H487 V105 L481,111 H455 Z"/><text class="m" x="460" y="107">ref</text><text class="cn" x="525" y="132" text-anchor="middle">通知餐厅·派单</text>
+    <path class="ln" d="M595,120 H628" marker-end="url(#aOpen)"/><circle class="box" cx="640" cy="120" r="11"/><circle class="solid" cx="640" cy="120" r="6"/>
+    <path class="ln" d="M400,136 V199" marker-end="url(#aOpen)"/><text class="m cn" x="408" y="172">[付款失败]</text>
+    <rect class="box" x="340" y="200" width="120" height="50"/><path class="box" d="M340,200 H372 V210 L366,216 H340 Z"/><text class="m" x="345" y="212">ref</text><text class="cn" x="400" y="237" text-anchor="middle">重新付款</text>
+    <path class="ln" d="M340,225 H285 V146" marker-end="url(#aOpen)"/>
+  </svg></div>
+  <ul class="notes">
+    <li>骨架和<b>活动图一样</b>：开始点、菱形分支、结束点。</li>
+    <li>但每个节点不是普通动作，而是一个<b>交互框</b>：<code>ref</code> 表示"详细内容见另一张时序图"。</li>
+    <li>适合在流程很长、需要拆成好几张时序图时，用来画"总目录"。</li>
+  </ul>
+</article>
+
+<footer>
+  记忆口诀：<b>结构图看"有什么"</b>（类、对象、组件、组合结构、包、部署、扩展），<b>行为图看"怎么动"</b>（用例、活动、状态机），<b>交互图看"谁跟谁说话"</b>（时序、通信、时间、交互概览）。符号以 UML 2.5 为准，不同教材的细节写法可能略有差异。
+</footer>
+</div>
+
+</body></html>

@@ -136,7 +136,7 @@ function Intro() {
         <nav aria-label="Sections">
           <a href="#top">Rules</a>
           <a href="#top">Playground</a>
-          <a href="#top">Commission</a>
+          <a href="#top">About</a>
         </nav>
       </header>
 
@@ -144,8 +144,7 @@ function Intro() {
         <div className="hero-text">
           <h1 className="display hero-title">Shapes, written as rules.</h1>
           <p className="lede intro-lede">
-            Isoline is a design lab that never draws a form by hand. We write the rule, set the numbers, and let the
-            surface fall out of them.
+            Isoline is Max Chen’s visual lab. I take an idea, write its rule, and let you move the numbers.
           </p>
           <div className="actions intro-actions">
             <button type="button" className="button" onClick={replay} disabled={playing}>

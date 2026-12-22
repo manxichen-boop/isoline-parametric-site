@@ -98,3 +98,68 @@ html.in-story .page-full .readout:not(.is-hidden) {
     max-width: 100%;
   }
 }
+
+/* Explainers */
+.learn {
+  padding-block: 20vh 4vh;
+}
+
+.learn .body {
+  margin-top: 20px;
+}
+
+.lessons {
+  list-style: none;
+  margin: 48px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 40px 24px;
+}
+
+.lessons a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lessons img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.lessons h3 {
+  margin: 16px 0 0;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.lesson-zh {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.lessons p {
+  margin: 8px 0 0;
+  color: var(--lead);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lessons a:hover h3 {
+    color: var(--accent);
+  }
+}
+
+/* Five links fit on one line on a phone. */
+@media (max-width: 480px) {
+  .nav nav {
+    column-gap: 16px;
+  }
+}

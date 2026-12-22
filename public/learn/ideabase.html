@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh-CN"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a href="../index.html#learn" style="display:block;padding:12px 20px;font:500 15px/1.4 system-ui,-apple-system,'PingFang SC',sans-serif;color:#2a44d4;background:#e9ece8;text-decoration:none;border-bottom:1px solid #c4c9c3">← 回到 Isoline</a>
+<title>Ideabase Database Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#e9e6e1,#151412);--panel:light-dark(#fff,#211f1c);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5c564e,#aea79d);--line:light-dark(#cbc5bc,#3b3631);--dim:light-dark(#d9d4cc,#2c2925);--acc:#c8371e;--cu:#2f8a3e;--sa:#2a4f9c;--su:#c0307a;--co:#1f8a8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.06;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:800}
+p{margin:0 0 8px}
+.sub{color:var(--mute);max-width:72ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.tab{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.erd{min-width:880px;display:block;width:100%;height:auto}
+.erd text{font-family:inherit}
+.box rect.b{fill:var(--panel);stroke-width:2;transition:opacity .3s}
+.box .hd{transition:opacity .3s}
+.box{cursor:pointer}
+.box:hover rect.b{stroke-width:3}
+.box.sel rect.b{stroke-width:4}
+.erd.play .box:not(.act){opacity:.28}
+.erd.play .ed:not(.act){opacity:.18}
+.ed path{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4}
+.ed.idf path{stroke-dasharray:none}
+.ed.act path{stroke:var(--acc);stroke-width:3;stroke-dasharray:9 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.ed text{font-size:11.5px;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+.ed.act text{fill:var(--acc);font-weight:600}
+#tok{fill:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.steps{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.steps li button{width:100%;text-align:left;font:inherit;font-size:15px;padding:8px 10px;border-radius:6px;border:1px solid transparent;background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:10px}
+.steps li button b{color:var(--mute);min-width:1.4em}
+.steps li.on button{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
+.steps li.on button b{color:var(--acc)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:hover{border-color:var(--acc);color:var(--acc)}.btn.pri:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rule{font-size:14px;padding:8px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:0 6px 6px 0;margin:8px 0}
+.rec{margin-top:10px}
+.rec .tt{font-size:13px;color:var(--mute);margin-bottom:4px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+th{background:var(--bg);font-weight:600}
+tr.new td{animation:hl 1.6s}
+@keyframes hl{from{background:color-mix(in srgb,var(--acc) 30%,transparent)}}
+.attrs{list-style:none;padding:0;margin:10px 0;font-size:14.5px}
+.attrs li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.attrs .k{min-width:4.2em;font-size:12.5px;font-weight:700;color:var(--mute)}
+.attrs .pk{color:var(--acc)}
+.rels{list-style:none;padding:0;margin:6px 0 0;font-size:14.5px}
+.rels li{padding:4px 0}
+.rels a{color:var(--ink);font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;padding:2px 9px;border-radius:99px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Ideabase 数据库：选一个业务流程，看数据怎样在表之间流动</h1>
+  <p class="sub">15 张表、4 个模块。选上面的流程按「播放」，亮起的表和连线就是这一步写入的数据；任何时候点一张表，右下角会显示它的字段和关系。</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="scroll"><svg class="erd" id="erd" viewBox="0 0 1000 560" role="img" aria-label="Ideabase ERD"></svg></div>
+  <div class="grid">
+    <div class="card" id="player"></div>
+    <div class="card" id="insp"></div>
+  </div>
+  <p class="note">表格里的公司名、序列号、金额都是示例数据，只用来演示流程，不是 Ideabase 的真实记录。实线 = 标识关系（桥接表，外键在主键里），虚线 = 非标识关系。</p>
+</div></section>
+
+<script>
+{
+const MOD={cu:["客户 Customer","var(--cu)"],sa:["销售 Sales","var(--sa)"],su:["支持 Support","var(--su)"],co:["合约与员工 Contracts & staff","var(--co)"]};
+const X=c=>18+c*205,Y=r=>[60,200,340,480][r],BW=145,BH=52;
+const E={
+ PRODUCT_UNIT:{m:"sa",c:0,r:0,a:[["PK","SERIAL_NUM"],["FK1","PROD_ID"],["FK2","ORDER_ID"],["","UNIT_STATUS"],["","UNIT_WARRANTY_END"]],k:"SERIAL_NUM 是自然主键（规则 3：每件产品有唯一序列号）"},
+ PRODUCT:{m:"sa",c:1,r:0,a:[["PK","PROD_ID"],["","PROD_NAME"],["","PROD_BRAND"],["","PROD_CATEGORY"],["","PROD_TYPE"],["","PROD_PRICE"]]},
+ SALES_ORDER:{m:"sa",c:2,r:0,a:[["PK","ORDER_ID"],["FK1","QUOT_ID"],["","ORDER_DATE"],["","ORDER_STATUS"]],k:"QUOT_ID 在 SALES_ORDER 里唯一：一份报价最多变成一张订单"},
+ INVOICE:{m:"sa",c:3,r:0,a:[["PK","INV_ID"],["FK1","ORDER_ID"],["FK2","CONTRACT_ID"],["","INV_DATE"],["","INV_DUE_DATE"],["","INV_AMOUNT"],["","INV_STATUS"]],k:"发票要么有 ORDER_ID，要么有 CONTRACT_ID，不能两者都有；金额 > 0"},
+ PAYMENT:{m:"sa",c:4,r:0,a:[["PK","PAY_ID"],["FK1","INV_ID"],["","PAY_DATE"],["","PAY_AMOUNT"],["","PAY_METHOD"]]},
+ QUOTATION_LINE:{m:"sa",c:1,r:1,a:[["PK,FK1","QUOT_ID"],["PK,FK2","PROD_ID"],["","LINE_QTY"],["","LINE_PRICE"]],k:"桥接表：拆开 QUOTATION 与 PRODUCT 的多对多；数量、价格 > 0"},
+ QUOTATION:{m:"sa",c:2,r:1,a:[["PK","QUOT_ID"],["FK1","CUST_ID"],["","QUOT_DATE"],["","QUOT_STATUS"]]},
+ PROJECT:{m:"cu",c:1,r:2,a:[["PK","PROJ_ID"],["FK1","CUST_ID"],["","PROJ_NAME"],["","PROJ_FIREWALL_PLAN"],["","PROJ_USER_COUNT"],["","PROJ_BANDWIDTH"],["","PROJ_START_DATE"],["","PROJ_END_DATE"],["","PROJ_STATUS"]]},
+ CUSTOMER:{m:"cu",c:2,r:2,a:[["PK","CUST_ID"],["","CUST_NAME"],["","CUST_OFFICE"],["","CUST_CONTACT_FNAME"],["","CUST_CONTACT_LNAME"],["","CUST_PHONE"],["","CUST_EMAIL"],["","CUST_USER_COUNT"]],k:"CUST_EMAIL 唯一；客户资料只存一次（3NF）"},
+ CONTRACT:{m:"co",c:3,r:2,a:[["PK","CONTRACT_ID"],["FK1","CUST_ID"],["FK2","RENEWS_ID"],["","CONTRACT_TYPE"],["","CONTRACT_START"],["","CONTRACT_END"],["","CONTRACT_BILLING"],["","CONTRACT_VALUE"],["","CONTRACT_STATUS"]],k:"CONTRACT_TYPE 只能是 Outsourcing 或 Maintenance；END > START；RENEWS_ID 唯一"},
+ ASSIGNMENT:{m:"co",c:4,r:2,a:[["PK,FK1","CONTRACT_ID"],["PK,FK2","STAFF_ID"],["","ASSIGN_ROLE"],["","ASSIGN_START"],["","ASSIGN_END"]],k:"桥接表：拆开 CONTRACT 与 STAFF 的多对多"},
+ REQUIREMENT:{m:"cu",c:1,r:3,a:[["PK","REQ_ID"],["FK1","CUST_ID"],["","REQ_TYPE"],["","REQ_DESC"]],k:"REQ_TYPE 只能是 Device 或 Service；代替原来一格存一串的列表（1NF）"},
+ TICKET:{m:"su",c:2,r:3,a:[["PK","TICKET_ID"],["FK1","CUST_ID"],["FK2","TEAM_ID"],["","TICKET_DATE"],["","TICKET_REQUESTER"],["","TICKET_LOCATION"],["","TICKET_PROBLEM"],["","TICKET_STATUS"]],k:"TICKET_STATUS 只能是 Open、In progress、Closed；每张工单都必须有 CUST_ID 和 TEAM_ID"},
+ TEAM:{m:"su",c:3,r:3,a:[["PK","TEAM_ID"],["","TEAM_NAME"]],k:"团队：实验室、设施、基础设施"},
+ STAFF:{m:"co",c:4,r:3,a:[["PK","STAFF_ID"],["FK1","TEAM_ID"],["","STAFF_FNAME"],["","STAFF_LNAME"],["","STAFF_IC"],["","STAFF_PICTURE"]],k:"STAFF_IC 唯一；姓名拆成名和姓（规则 8）"}
+};
+const box=n=>{const e=E[n];return{x:X(e.c),y:Y(e.r),w:BW,h:BH,cx:X(e.c)+BW/2,cy:Y(e.r)+BH/2}};
+const H=(a,b)=>{const A=box(a),B=box(b);return[[A.x+A.w,A.cy],[B.x,B.cy]]};
+const V=(a,b)=>{const A=box(a),B=box(b);return A.y<B.y?[[A.cx,A.y+A.h],[B.cx,B.y]]:[[A.cx,A.y],[B.cx,B.y+B.h]]};
+const L=[
+ {id:"pu_p",a:"PRODUCT",b:"PRODUCT_UNIT",t:"has · 1:M",p:H("PRODUCT_UNIT","PRODUCT")},
+ {id:"so_pu",a:"SALES_ORDER",b:"PRODUCT_UNIT",t:"includes · 1:M",p:(()=>{const A=box("PRODUCT_UNIT"),B=box("SALES_ORDER");return[[A.cx,A.y],[A.cx,A.y-30],[B.cx,A.y-30],[B.cx,B.y]]})()},
+ {id:"so_inv",a:"SALES_ORDER",b:"INVOICE",t:"billed by · 1:M",p:H("SALES_ORDER","INVOICE")},
+ {id:"inv_pay",a:"INVOICE",b:"PAYMENT",t:"paid by · 1:M",p:H("INVOICE","PAYMENT")},
+ {id:"p_ql",a:"PRODUCT",b:"QUOTATION_LINE",t:"appears in · 1:M",p:V("PRODUCT","QUOTATION_LINE"),idf:1},
+ {id:"q_ql",a:"QUOTATION",b:"QUOTATION_LINE",t:"contains · 1:M",p:H("QUOTATION_LINE","QUOTATION"),idf:1},
+ {id:"q_so",a:"QUOTATION",b:"SALES_ORDER",t:"becomes · 1:0..1",p:V("QUOTATION","SALES_ORDER")},
+ {id:"c_q",a:"CUSTOMER",b:"QUOTATION",t:"requests · 1:M",p:V("CUSTOMER","QUOTATION")},
+ {id:"c_pr",a:"CUSTOMER",b:"PROJECT",t:"has · 1:M",p:H("PROJECT","CUSTOMER")},
+ {id:"c_con",a:"CUSTOMER",b:"CONTRACT",t:"signs · 1:M",p:H("CUSTOMER","CONTRACT")},
+ {id:"con_inv",a:"CONTRACT",b:"INVOICE",t:"billed by · 1:M",p:V("CONTRACT","INVOICE")},
+ {id:"con_ren",a:"CONTRACT",b:"CONTRACT",t:"renews",p:(()=>{const A=box("CONTRACT");return[[A.x+A.w-48,A.y],[A.x+A.w-48,A.y-24],[A.x+A.w-14,A.y-24],[A.x+A.w-14,A.y]]})()},
+ {id:"con_as",a:"CONTRACT",b:"ASSIGNMENT",t:"has · 1:M",p:H("CONTRACT","ASSIGNMENT"),idf:1},
+ {id:"st_as",a:"STAFF",b:"ASSIGNMENT",t:"is placed in · 1:M",p:V("STAFF","ASSIGNMENT"),idf:1},
+ {id:"c_req",a:"CUSTOMER",b:"REQUIREMENT",t:"lists · 1:M",p:(()=>{const A=box("CUSTOMER"),B=box("REQUIREMENT");const m=A.y+A.h+22;return[[A.x+26,A.y+A.h],[A.x+26,m],[B.cx,m],[B.cx,B.y]]})()},
+ {id:"c_t",a:"CUSTOMER",b:"TICKET",t:"reports · 1:M",p:V("CUSTOMER","TICKET")},
+ {id:"tm_t",a:"TEAM",b:"TICKET",t:"handles · 1:M",p:H("TICKET","TEAM")},
+ {id:"tm_st",a:"TEAM",b:"STAFF",t:"has · 1:M",p:H("TEAM","STAFF")}
+];
+const P=[
+ {n:"硬件与许可销售",m:"sa",s:[
+  {e:["CUSTOMER"],l:null,t:"客户资料存进 CUSTOMER",d:"新客户（例如一所大学）先登记一次：名称、办公室、联系人、电话、邮箱、用户数。",r:"CUST_EMAIL 唯一；客户资料只存一次（3NF）",tb:"CUSTOMER",h:["CUST_ID","CUST_NAME","CUST_OFFICE","CUST_EMAIL"],v:["C001","Example University","Block A","it@university.example"]},
+  {e:["CUSTOMER","QUOTATION"],l:"c_q",t:"客户申请报价",d:"客户可以申请很多份报价，每份报价只属于一个客户，所以 CUST_ID 是 QUOTATION 的外键。",r:"规则 1：Customer 1:M Quotation",tb:"QUOTATION",h:["QUOT_ID","CUST_ID","QUOT_DATE","QUOT_STATUS"],v:["Q014","C001","2026-11-02","Sent"]},
+  {e:["QUOTATION","QUOTATION_LINE","PRODUCT"],l:"q_ql",l2:"p_ql",t:"报价逐行列出产品",d:"一份报价有很多产品，一种产品也出现在很多报价里（多对多），所以用 QUOTATION_LINE 记录每一行的数量和价格。",r:"规则 2：Quotation 1:M line items；主键 = QUOT_ID + PROD_ID",tb:"QUOTATION_LINE",h:["QUOT_ID","PROD_ID","LINE_QTY","LINE_PRICE"],v:["Q014","P07 (Ruckus AP)","20","1,150.00"]},
+  {e:["QUOTATION","SALES_ORDER"],l:"q_so",t:"报价被接受，变成销售订单",d:"客户确认后，报价转成一张销售订单；一份报价最多变成一张订单。",r:"QUOT_ID 在 SALES_ORDER 里唯一",tb:"SALES_ORDER",h:["ORDER_ID","QUOT_ID","ORDER_DATE","ORDER_STATUS"],v:["SO088","Q014","2026-11-10","Confirmed"]},
+  {e:["SALES_ORDER","PRODUCT_UNIT","PRODUCT"],l:"so_pu",l2:"pu_p",t:"出货：每件设备按序列号记录",d:"订单里的每一件设备都是一条 PRODUCT_UNIT，用序列号识别，并记录保修到期日，方便以后追踪保修。",r:"规则 3：每件产品有唯一序列号（SERIAL_NUM 自然主键）",tb:"PRODUCT_UNIT",h:["SERIAL_NUM","PROD_ID","ORDER_ID","UNIT_WARRANTY_END"],v:["RK-2311-0451","P07","SO088","2027-11-10"]},
+  {e:["SALES_ORDER","INVOICE"],l:"so_inv",t:"订单开发票",d:"销售订单开出发票。这张发票只填 ORDER_ID，不填 CONTRACT_ID。",r:"发票要么对应订单，要么对应合约，不能两者都有",tb:"INVOICE",h:["INV_ID","ORDER_ID","CONTRACT_ID","INV_AMOUNT"],v:["INV301","SO088","—","23,000.00"]},
+  {e:["INVOICE","PAYMENT"],l:"inv_pay",t:"客户付款",d:"一张发票可以分几次付款，每次付款是一条 PAYMENT。",r:"金额必须 > 0",tb:"PAYMENT",h:["PAY_ID","INV_ID","PAY_DATE","PAY_AMOUNT"],v:["PAY550","INV301","2026-12-01","23,000.00"]}
+ ]},
+ {n:"IT 支持工单",m:"su",s:[
+  {e:["CUSTOMER","TICKET"],l:"c_t",t:"客户报修，开一张工单",d:"帮助台记录报修人、地点和问题，状态是 Open。",r:"规则 7：工单记录报修人、地点、问题；必须有 CUST_ID",tb:"TICKET",h:["TICKET_ID","CUST_ID","TICKET_REQUESTER","TICKET_LOCATION","TICKET_PROBLEM","TICKET_STATUS"],v:["T5021","C001","Aisyah","Lab 3","Wi-Fi down","Open"]},
+  {e:["TICKET","TEAM"],l:"tm_t",t:"帮助台把工单分给一个团队",d:"每张工单只交给一个团队：实验室、设施或基础设施；一个团队处理很多工单。",r:"Ticket M:1 Team；每张工单必须有 TEAM_ID",tb:"TICKET",h:["TICKET_ID","TEAM_ID","TICKET_STATUS"],v:["T5021","TM3 (Infrastructure)","In progress"]},
+  {e:["TEAM","STAFF"],l:"tm_st",t:"团队里的员工处理",d:"员工属于团队；每条员工记录有照片、全名和 IC 号码。",r:"规则 8：员工有照片、姓名、IC；STAFF_IC 唯一",tb:"STAFF",h:["STAFF_ID","TEAM_ID","STAFF_FNAME","STAFF_LNAME"],v:["S012","TM3","Amir","Tan"]},
+  {e:["TICKET"],l:null,t:"修好后关闭工单",d:"状态只能在三个值里变：Open → In progress → Closed。管理层可以按团队统计每月工单数。",r:"TICKET_STATUS CHECK (Open, In progress, Closed)",tb:"TICKET",h:["TICKET_ID","TICKET_STATUS"],v:["T5021","Closed"]}
+ ]},
+ {n:"外包与维护合约",m:"co",s:[
+  {e:["CUSTOMER","CONTRACT"],l:"c_con",t:"客户签合约",d:"外包合约为期一年、按季度收费；维护合约有固定的开始和结束日期。",r:"规则 5、6；CONTRACT_TYPE 只能是 Outsourcing / Maintenance；END > START",tb:"CONTRACT",h:["CONTRACT_ID","CUST_ID","CONTRACT_TYPE","CONTRACT_START","CONTRACT_END","CONTRACT_BILLING"],v:["K201","C001","Outsourcing","2026-01-01","2026-12-31","Quarterly"]},
+  {e:["CONTRACT","ASSIGNMENT","STAFF"],l:"con_as",l2:"st_as",t:"派员工驻场",d:"一份合约派多名员工，一名员工也可能参与多份合约（多对多），所以用 ASSIGNMENT 记录角色和驻场起止日。",r:"桥接表：主键 = CONTRACT_ID + STAFF_ID",tb:"ASSIGNMENT",h:["CONTRACT_ID","STAFF_ID","ASSIGN_ROLE","ASSIGN_START"],v:["K201","S012","On-site engineer","2026-01-01"]},
+  {e:["CONTRACT","INVOICE"],l:"con_inv",t:"每季度开一张发票",d:"合约按季度出账。这张发票只填 CONTRACT_ID，不填 ORDER_ID。",r:"发票要么对应订单，要么对应合约，不能两者都有",tb:"INVOICE",h:["INV_ID","ORDER_ID","CONTRACT_ID","INV_AMOUNT"],v:["INV402","—","K201","30,000.00"]},
+  {e:["INVOICE","PAYMENT"],l:"inv_pay",t:"客户付季度款",d:"付款记录在 PAYMENT，用来追踪每季的账单和付款。",r:"金额必须 > 0",tb:"PAYMENT",h:["PAY_ID","INV_ID","PAY_DATE","PAY_AMOUNT"],v:["PAY611","INV402","2026-04-05","30,000.00"]},
+  {e:["CONTRACT"],l:"con_ren",t:"按绩效续约",d:"续约时开一份新合约，RENEWS_ID 指向旧合约。「绩效好才续约」画不进 ERD，由应用程序判断。",r:"RENEWS_ID 唯一：一份合约最多被续一次",tb:"CONTRACT",h:["CONTRACT_ID","RENEWS_ID","CONTRACT_START","CONTRACT_END"],v:["K317","K201","2027-01-01","2027-12-31"]}
+ ]},
+ {n:"网络集成项目",m:"cu",s:[
+  {e:["CUSTOMER","PROJECT"],l:"c_pr",t:"客户开一个网络项目",d:"网络集成按客户的用户数和带宽定制：项目记录防火墙方案、用户数、带宽和起止日期。",r:"规则 4：Customer 1:M Project",tb:"PROJECT",h:["PROJ_ID","CUST_ID","PROJ_FIREWALL_PLAN","PROJ_USER_COUNT","PROJ_BANDWIDTH"],v:["PJ09","C001","WatchGuard HA pair","1,200","1 Gbps"]},
+  {e:["CUSTOMER","REQUIREMENT"],l:"c_req",t:"记录客户的需求",d:"每条需求单独一行，类型是 Device 或 Service，代替原来一格里写一串需求的做法。",r:"REQ_TYPE CHECK (Device, Service)；满足 1NF",tb:"REQUIREMENT",h:["REQ_ID","CUST_ID","REQ_TYPE","REQ_DESC"],v:["R31","C001","Device","24-port PoE switch"]}
+ ]}
+];
+const svg=document.getElementById("erd"),NS="http://www.w3.org/2000/svg";
+const pts=p=>"M"+p.map(q=>q.join(",")).join("L");
+function mid(p){let best=0,bi=0;for(let i=0;i<p.length-1;i++){const d=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);if(d>best){best=d;bi=i}}return[(p[bi][0]+p[bi+1][0])/2,(p[bi][1]+p[bi+1][1])/2,p[bi][1]===p[bi+1][1]]}
+let h="";
+L.forEach(l=>{const[mx,my,hz]=mid(l.p);const[v,c]=l.t.split(" · ");const lab=hz&&c?`<text x="${mx}" y="${my-8}" text-anchor="middle">${v}</text><text x="${mx}" y="${my+17}" text-anchor="middle">${c}</text>`:`<text x="${hz?mx:(mx>900?mx-6:mx+6)}" y="${hz?my-7:my+4}" text-anchor="${hz?"middle":(mx>900?"end":"start")}">${l.t}</text>`;h+=`<g class="ed${l.idf?" idf":""}" id="l_${l.id}"><path d="${pts(l.p)}"/>${lab}</g>`});
+Object.keys(E).forEach(n=>{const b=box(n),c=MOD[E[n].m][1];h+=`<g class="box" id="b_${n}" data-n="${n}" tabindex="0"><rect class="b" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" style="stroke:${c}"/><rect class="hd" x="${b.x}" y="${b.y}" width="${b.w}" height="24" rx="6" style="fill:${c}"/><rect x="${b.x}" y="${b.y+16}" width="${b.w}" height="8" style="fill:${c}"/><text x="${b.cx}" y="${b.y+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${n}</text><text x="${b.cx}" y="${b.y+42}" text-anchor="middle" font-size="11" fill="var(--mute)">${E[n].a[0][1]}${E[n].a[1][0].includes("PK")?" + "+E[n].a[1][1]:""}</text></g>`});
+h+=`<circle id="tok" r="8" cx="-20" cy="-20"/>`;
+svg.innerHTML=h;
+const $=id=>document.getElementById(id);
+let pi=0,si=0,timer=null,sel="CUSTOMER",raf=0;
+function tabs(){$("tabs").innerHTML=P.map((p,i)=>`<button class="tab${i===pi?" on":""}" data-i="${i}"><i style="background:${MOD[p.m][1]}"></i>${p.n}</button>`).join("")}
+function inspect(n){
+ sel=n;document.querySelectorAll(".box").forEach(g=>g.classList.toggle("sel",g.dataset.n===n));
+ const e=E[n],rel=L.filter(l=>l.a===n||l.b===n);
+ const inP=P.filter(p=>p.s.some(s=>s.e.includes(n))).map(p=>p.n);
+ $("insp").innerHTML=`<span class="chip" style="background:${MOD[e.m][1]}">${MOD[e.m][0]}</span><h2 style="margin-top:8px">${n}</h2>${e.k?`<div class="rule">${e.k}</div>`:""}<ul class="attrs">${e.a.map(a=>`<li><span class="k ${a[0].includes("PK")?"pk":""}">${a[0]||"&nbsp;"}</span><span>${a[1]}</span></li>`).join("")}</ul><strong>关系</strong><ul class="rels">${rel.map(l=>{const o=l.a===n?l.b:l.a;return `<li>${l.a} <em>${l.t}</em> ${l.b}${o!==n?` → <a data-n="${o}">${o}</a>`:""}</li>`}).join("")}</ul><p class="note">出现在：${inP.join("、")||"—"}</p>`;
+}
+function tokenAlong(p){cancelAnimationFrame(raf);const t=$("tok");if(!p||matchMedia("(prefers-reduced-motion: reduce)").matches){t.setAttribute("cx",-20);return}
+ const seg=[];let tot=0;for(let i=0;i<p.length-1;i++){const d=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);seg.push(d);tot+=d}
+ const t0=performance.now(),dur=1400;
+ const f=now=>{let k=((now-t0)%dur)/dur*tot,i=0;while(i<seg.length-1&&k>seg[i]){k-=seg[i];i++}const r=seg[i]?k/seg[i]:0;t.setAttribute("cx",p[i][0]+(p[i+1][0]-p[i][0])*r);t.setAttribute("cy",p[i][1]+(p[i+1][1]-p[i][1])*r);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function step(){
+ const pr=P[pi],s=pr.s[si];svg.classList.add("play");
+ document.querySelectorAll(".box").forEach(g=>g.classList.toggle("act",s.e.includes(g.dataset.n)));
+ document.querySelectorAll(".ed").forEach(g=>g.classList.toggle("act",g.id==="l_"+s.l||g.id==="l_"+s.l2));
+ const ln=L.find(l=>l.id===s.l);let p=ln?ln.p.slice():null;
+ if(p&&ln.a!==ln.b){const B=box(s.e[0]),d=q=>Math.hypot(q[0]-B.cx,q[1]-B.cy);if(d(p[0])>d(p[p.length-1]))p.reverse()}
+ tokenAlong(p);
+ $("player").innerHTML=`<span class="chip" style="background:${MOD[pr.m][1]}">流程 · ${pr.n}</span><h2 style="margin-top:8px">第 ${si+1} 步：${s.t}</h2><p>${s.d}</p><div class="rule">${s.r}</div><div class="rec"><div class="tt">写入 ${s.tb}（示例数据）</div><div class="tw"><table><tr>${s.h.map(x=>`<th>${x}</th>`).join("")}</tr><tr class="new">${s.v.map(x=>`<td>${x}</td>`).join("")}</tr></table></div></div><ol class="steps">${pr.s.map((x,i)=>`<li class="${i===si?"on":""}"><button data-s="${i}"><b>${i+1}</b>${x.t}</button></li>`).join("")}</ol><div class="ctl"><button class="btn" id="prev">上一步</button><button class="btn pri" id="playb">${timer?"暂停":"自动播放"}</button><button class="btn" id="next">下一步</button><button class="btn" id="all">看整张图</button></div>`;
+ inspect(s.e[s.e.length-1]);
+}
+function stopPlay(){clearInterval(timer);timer=null}
+function overview(){stopPlay();svg.classList.remove("play");document.querySelectorAll(".act").forEach(g=>g.classList.remove("act"));tokenAlong(null);const b=document.getElementById("playb");if(b)b.textContent="自动播放"}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;stopPlay();pi=+b.dataset.i;si=0;tabs();step()});
+$("player").addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;const n=P[pi].s.length;
+ if(t.dataset.s){stopPlay();si=+t.dataset.s;step()}
+ else if(t.id==="next"){stopPlay();si=(si+1)%n;step()}
+ else if(t.id==="prev"){stopPlay();si=(si-1+n)%n;step()}
+ else if(t.id==="all")overview();
+ else if(t.id==="playb"){if(timer){stopPlay();t.textContent="自动播放"}else{timer=setInterval(()=>{si=(si+1)%n;step()},3800);t.textContent="暂停"}}
+});
+svg.addEventListener("click",e=>{const g=e.target.closest(".box");if(g)inspect(g.dataset.n)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".box");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();inspect(g.dataset.n)}});
+$("insp").addEventListener("click",e=>{const a=e.target.closest("a[data-n]");if(a)inspect(a.dataset.n)});
+tabs();step();
+}
+</script>
+
+</body></html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNN 训练流水线</title>
+<meta name="claude:search" content="Interactive Chinese explainer of how a small CIFAR-10 convolutional neural network is trained in PyTorch, drawn as a metro line. Step or autoplay a picture through 13 stations from input, conv, relu, pool, flatten and linear layers to loss, backward and step, then watch loss fall over repeated laps. Includes a shape quiz, a data augmentation demo, an accuracy comparison and practice questions. Also: CNN visualizer, training loop animation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f2f3f5);--mute:light-dark(#555b66,#a9b0bc);--line:light-dark(#d9dce1,#333a45);--soft:light-dark(#f1f2f4,#191e26);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#6b9dff);--on:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Figtree,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+section,header{padding:clamp(24px,4vw,52px) max(4vw,16px)}section>*,header>*{max-width:1160px;margin-inline:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.1;font-weight:900}h2{font-size:clamp(24px,3.4vw,34px);line-height:1.2;font-weight:900;margin-bottom:10px}
+code{font:600 .92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go,button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><a href="../index.html#learn" style="display:block;padding:12px 20px;font:500 15px/1.4 system-ui,-apple-system,'PingFang SC',sans-serif;color:#2a44d4;background:#e9ece8;text-decoration:none;border-bottom:1px solid #c4c9c3">← 回到 Isoline</a>
+
+<style>
+header{padding-bottom:12px}header p{margin-top:10px;max-width:44em;color:var(--mute)}
+#line{padding:0 0 20px}#rail{max-width:none;overflow-x:auto;padding:14px max(4vw,16px) 8px;display:flex;scrollbar-width:thin}
+#rail button{flex:1 0 82px;border:0;border-radius:0;background:none;padding:0 2px 6px;font-weight:600;font-size:14px;color:var(--mute);display:grid;justify-items:center;gap:6px;position:relative}
+#rail button::before{content:"";position:absolute;top:13px;left:0;right:0;height:8px;background:var(--line)}
+#rail button.past::before{background:var(--c)}#rail button:first-child::before{left:50%}#rail button:last-child::before{right:50%}
+#rail i{width:34px;height:34px;border-radius:50%;background:var(--bg);border:7px solid var(--line);z-index:1;transition:transform .25s}
+#rail .past i{border-color:var(--c)}#rail .on i{border-color:var(--c);background:var(--c);transform:scale(1.18)}#rail .on{color:var(--ink);font-weight:800}
+#stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;padding:14px max(4vw,16px) 0;margin-inline:auto;max-width:1320px}
+#cv{width:100%;height:360px;display:block;background:var(--soft);border-radius:6px}
+#info h2{margin:0 0 4px}#info .mem{font-size:19px;font-weight:700;line-height:1.45;margin:0 0 12px}#info .why{color:var(--mute)}
+#shape{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:14px 0;font-size:18px}#shape b{color:var(--red);font-size:22px}
+#info pre{margin:0 0 12px;padding:10px 14px;background:var(--soft);overflow-x:auto;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#ctl{padding:18px max(4vw,16px) 0;max-width:1320px;margin-inline:auto}#ctl p{font-size:14px;color:var(--mute);flex-basis:100%}
+@media(max-width:760px){#stage{grid-template-columns:minmax(0,1fr);gap:16px}#cv{height:310px}}
+</style>
+<header><h1>一张图片，走完一圈训练</h1>
+<p>红线是前进：图片变成 10 个分数。蓝线是倒回：根据误差更新权重。走完 13 站就是训练循环里的一次迭代。</p></header>
+<div id="line"><div id="rail"></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="当前这一站的数据"></canvas>
+<div id="info" aria-live="polite"><h2 id="nm"></h2><p class="mem" id="mem"></p><pre id="cd"></pre><div id="shape"></div><p class="why" id="why"></p></div></div>
+<div id="ctl" class="row"><button id="prev">上一站</button><button id="next" class="go">下一站</button><button id="play">自动播放</button><button id="ten">直接跑 10 圈</button><button id="skip" aria-pressed="false">故意不清零梯度</button><span class="row" id="pics"></span>
+<p>也可以按键盘左右键。画面里的数字是网页真实算出来的，但做了简化：图片是画的，前面各层用的是固定权重（conv1 手动设定，其余随机），更新时只改最后一层 fc3。真实训练会更新所有层，卷积核也是学出来的。</p></div></div>
+
+<style>#quiz{background:var(--red);color:var(--on)}#quiz button{border-color:var(--on);background:transparent;color:var(--on);font-family:ui-monospace,Menlo,monospace;font-size:15px}#quiz button.ok{background:var(--on);color:var(--red)}#quiz button.no{opacity:.75;text-decoration:line-through}#q{font-size:20px;font-weight:700;margin:8px auto 14px}#fb{min-height:3.4em;margin-top:14px}</style>
+<section id="quiz"><h2>不看上面，shape 变成多少？</h2><p id="q"></p><div class="row" id="opts"></div><p id="fb" aria-live="polite"></p><div class="row"><button id="qn">下一题</button><span id="sc"></span></div></section>
+
+<style>#aug{background:var(--soft)}#ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}#ag canvas{width:min(100%,220px);aspect-ratio:1;image-rendering:pixelated;display:block;margin:8px 0}#ag h3{font-size:18px}#aug button{margin-top:16px}</style>
+<section id="aug"><h2>数据增强：练习题每次换个样子，考卷不变</h2><p>训练图会随机平移、左右翻转，模型就很难靠死记像素过关。测试是打分，每次都要用同一份考卷，分数才能比较。</p>
+<div id="ag"><div><h3>训练集</h3><canvas id="a1" width="32" height="32"></canvas><span id="at"></span></div><div><h3>测试集</h3><canvas id="a2" width="32" height="32"></canvas><span>永远是原图</span></div></div><button id="ab" class="go">再取一次这张图</button></section>
+
+<style>.b{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 18px;align-items:center;margin-top:14px}.b div{height:40px;background:var(--line)}.b div i{display:flex;height:100%;background:var(--ink);color:var(--bg);align-items:center;justify-content:flex-end;padding-right:10px;font:800 18px Figtree,sans-serif}.b.top div i{background:var(--red);color:var(--on)}.b small{display:block;font-size:14px;color:var(--mute)}@media(max-width:600px){.b{grid-template-columns:minmax(0,1fr)}}</style>
+<section id="res"><h2>四次实验：提升最大的是加深网络</h2><div id="bars"></div></section>
+
+<style>#prof{background:var(--blue);color:var(--on)}details{border-top:2px solid var(--on);padding:4px 0}summary{cursor:pointer;font-weight:700;font-size:18px;padding:12px 0}details p{padding:0 0 14px;max-width:46em}</style>
+<section id="prof"><h2>常见问题</h2><p>先出声回答，再点开对照。</p><div style="margin-top:16px">
+<details><summary>图片的 shape 是怎么变的？</summary><p>一批 4 张是 (4, 3, 32, 32)。conv1 后是 (4, 6, 28, 28)，池化减半成 14。conv2 后是 (4, 16, 10, 10)，池化减半成 5。拉平是 16×5×5 = 400，再经过全连接 120、84，最后是 10。</p></details>
+<details><summary>zero_grad、backward、step 各做什么？</summary><p>zero_grad 清掉上一批留下的梯度，因为 PyTorch 默认会累加。backward 算出每个权重该往哪边改、影响有多大。step 才真正修改权重。</p></details>
+<details><summary>为什么数据增强只用在训练集？</summary><p>训练时增加变化，能减轻过拟合。测试是衡量成绩，要用固定的原图，否则每次分数都会受随机变化影响。</p></details>
+<details><summary>从 53% 到 76.69%，分别是哪些改动带来的？</summary><p>训练设置（轮数、batch、优化器一起换）从 53% 到 62.47%。加深网络到 75.54%。加数据增强到 76.69%，但这一步差距小，而且只跑过一次，不能下定论。</p></details>
+<details><summary>DeeperNet 的 128 × 4 × 4 是怎么来的？</summary><p>它的卷积用 3×3 加 padding=1，长宽不变，只有池化会减半。三次池化：32 → 16 → 8 → 4。最后有 128 个通道，所以是 128×4×4 = 2048。</p></details>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),N=32;
+let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647*2-1};
+const cls=['plane','car','bird','cat','deer','dog','frog','horse','ship','truck'];
+const P={
+ship:[8,c=>{c.fillStyle='#8cc8ee';c.fillRect(0,0,32,32);c.fillStyle='#1b5a94';c.fillRect(0,22,32,10);c.fillStyle='#b3261e';c.beginPath();c.moveTo(3,17);c.lineTo(29,17);c.lineTo(25,25);c.lineTo(7,25);c.fill();c.fillStyle='#fff';c.fillRect(9,11,12,6);c.fillStyle='#222';c.fillRect(13,5,4,6)}],
+car:[1,c=>{c.fillStyle='#cfd6dc';c.fillRect(0,0,32,32);c.fillStyle='#55595f';c.fillRect(0,23,32,9);c.fillStyle='#e0a400';c.fillRect(3,15,26,8);c.beginPath();c.moveTo(8,15);c.lineTo(12,9);c.lineTo(21,9);c.lineTo(25,15);c.fill();c.fillStyle='#24486b';c.fillRect(12,11,4,4);c.fillRect(17,11,4,4);c.fillStyle='#111';for(const x of[9,23]){c.beginPath();c.arc(x,23,3.4,0,7);c.fill()}}],
+frog:[6,c=>{c.fillStyle='#8a6b45';c.fillRect(0,0,32,32);c.fillStyle='#3f9b3a';c.beginPath();c.ellipse(16,20,11,8,0,0,7);c.fill();for(const x of[10,22]){c.beginPath();c.arc(x,11,4,0,7);c.fill()}c.fillStyle='#fff';for(const x of[10,22]){c.beginPath();c.arc(x,10,2.4,0,7);c.fill()}c.fillStyle='#111';c.fillRect(9,9,2,2);c.fillRect(21,9,2,2);c.fillRect(11,21,10,1)}]};
+const mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const zh={ship:'船',car:'汽车',frog:'青蛙'};
+// 固定的卷积核
+const g=(f,ch=[1,1,1])=>ch.map(k=>Array.from({length:25},(_,i)=>k*f(i%5-2,(i/5|0)-2)));
+const K1=[g((x,y)=>x/14),g((x,y)=>y/14),g((x,y)=>(x+y)/18),g((x,y)=>(x-y)/18),g((x,y)=>(Math.abs(x)+Math.abs(y)<2?1:-.25)/7),g(()=>1/25,[1.4,0,-1.4])];
+const K2=Array.from({length:16},()=>Array.from({length:6},()=>{const a=Array.from({length:25},rnd),m=a.reduce((s,v)=>s+v)/25;return a.map(v=>(v-m*.7)/7)}));
+const conv=(inp,n,K)=>{const m=n-4;return K.map(k=>{const o=new Float32Array(m*m);for(let y=0;y<m;y++)for(let x=0;x<m;x++){let s=0;for(let c=0;c<inp.length;c++)for(let j=0;j<25;j++)s+=inp[c][(y+(j/5|0))*n+x+j%5]*k[c][j];o[y*m+x]=s}return o})};
+const relu=a=>a.map(m=>m.map(v=>Math.max(0,v)));
+const pool=(a,n)=>a.map(m=>{const h=n/2,o=new Float32Array(h*h);for(let y=0;y<h;y++)for(let x=0;x<h;x++){const i=2*y*n+2*x;o[y*h+x]=Math.max(m[i],m[i+1],m[i+n],m[i+n+1])}return o});
+const mat=(r,c)=>Array.from({length:r},()=>Float32Array.from({length:c},rnd));
+const W1=mat(120,400),W2=mat(84,120),mul=(W,x)=>Float32Array.from(W,w=>w.reduce((s,v,i)=>s+v*x[i],0));
+let W3,G,T={},pic='ship',cur=0,done=-1,lap=1,hist=[],mix=0,skip=false,prob,score,loss,after;
+const soft=s=>{const m=Math.max(...s),e=[...s].map(v=>Math.exp(v-m)),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)};
+const reset=()=>{sd=99;W3=mat(10,84).map(r=>r.map(v=>v*.25));G=W3.map(r=>r.map(()=>0));hist=[];lap=1;mix=0};
+function tile(d,n,mx){const c=mk(n),x=c.getContext('2d'),im=x.createImageData(n,n);d.forEach((v,i)=>{const a=Math.min(1,Math.abs(v)/mx);im.data.set(v>=0?[40,115,255,a*255]:[230,38,31,a*255],i*4)});x.putImageData(im,0,0);return c}
+const tiles=(a,n)=>{const mx=Math.max(.001,...a.map(m=>m.reduce((s,v)=>Math.max(s,Math.abs(v)),0)));return a.map(m=>tile(m,n,mx))};
+function load(){const c=mk(N),x=c.getContext('2d',{willReadFrequently:true});P[pic][1](x);const d=x.getImageData(0,0,N,N).data;
+ const rgb=[0,1,2].map(k=>Float32Array.from({length:1024},(_,i)=>(d[i*4+k]/255-.5)/.5));
+ const sheets=[0,1,2].map(k=>{const s=mk(N),y=s.getContext('2d'),im=y.createImageData(N,N);for(let i=0;i<1024;i++){im.data[i*4+k]=d[i*4+k];if(k==2)im.data[i*4+1]=d[i*4+2]*.35;im.data[i*4+3]=255}y.putImageData(im,0,0);return s});
+ const c1=conv(rgb,32,K1),r1=relu(c1),p1=pool(r1,28),c2=relu(conv(p1,14,K2)),p2=pool(c2,10),fl=Float32Array.from(p2.flatMap(m=>[...m]));
+ const nz=v=>{const q=Math.sqrt(v.reduce((s,a)=>s+a*a,0))||1;return v.map(a=>a/q*3)},h1=nz(mul(W1,fl).map(v=>Math.max(0,v))),h2=nz(mul(W2,h1).map(v=>Math.max(0,v)));
+ T={img:c,sheets,c1:tiles(c1,28),r1:tiles(r1,28),p1:tiles(p1,14),c2:tiles(c2,10),p2:tiles(p2,5),fl,h1,h2};fwd()}
+const fwd=()=>{score=mul(W3,T.h2);prob=soft(score);loss=-Math.log(prob[P[pic][0]]);after=prob[P[pic][0]]};
+const apply=i=>{if(i==1){if(skip)mix++;else{G.forEach(r=>r.fill(0));mix=0}}if(i==9)fwd();
+ if(i==11)G.forEach((r,k)=>{const e=prob[k]-(k==P[pic][0]?1:0);r.forEach((_,j)=>r[j]+=e*T.h2[j])});
+ if(i==12){W3.forEach((r,k)=>r.forEach((_,j)=>r[j]-=.05*G[k][j]));hist.push(loss);after=soft(mul(W3,T.h2))[P[pic][0]]}};
+const S=[
+['图片入站','一张彩图，其实是红、绿、蓝三张数字表。','inputs, labels = data','','4, 3, 32, 32','4 张图、3 个颜色、高 32、宽 32。画面只画其中一张。'],
+['清零梯度','开工前先倒空托盘。','optimizer.zero_grad()','','不变','PyTorch 会把梯度一直累加。不清零，这一批就会混进上一批的旧梯度。'],
+['卷积 conv1','拿 6 个小放大镜滑过图片，各找一种特征。','self.conv1 = nn.Conv2d(3, 6, 5)','4, 3, 32, 32','4, 6, 28, 28','5×5 的窗口在 32 格里能放 32−5+1 = 28 个位置。6 个卷积核得到 6 张特征图。可学参数 456 个。'],
+['激活 relu','负数归零，正数放行。','F.relu(...)','4, 6, 28, 28','4, 6, 28, 28','红色的负数消失了。没有这一步，叠多少层都只相当于一层线性运算。'],
+['池化 pool','每 2×2 格只留最大的那个。','self.pool = nn.MaxPool2d(2, 2)','4, 6, 28, 28','4, 6, 14, 14','长宽减半，通道数不变。池化没有可学参数，所以同一个 pool 能用两次。'],
+['卷积 conv2','在特征上再找特征，把线条组合成形状。','self.conv2 = nn.Conv2d(6, 16, 5)','4, 6, 14, 14','4, 16, 10, 10','14−5+1 = 10。输入的 6 必须等于 conv1 输出的 6。这里已经接了 relu。可学参数 2,416 个。'],
+['再次池化','再减半，只剩精华。','self.pool(...)','4, 16, 10, 10','4, 16, 5, 5','图片越来越小，特征种类越来越多。'],
+['拉平 flatten','把 16 张小表拆开，排成一长队。','torch.flatten(x, 1)','4, 16, 5, 5','4, 400','16×5×5 = 400。参数 1 表示保留第 0 维，也就是 4 张图不混在一起。'],
+['全连接 fc1、fc2','把所有线索放在一起讨论。','F.relu(self.fc1(x))  # 400→120\nF.relu(self.fc2(x))  # 120→84','4, 400','4, 84','每个输出都看得到全部输入。这两层有 58,284 个参数，占整个网络 62,006 个的绝大部分。'],
+['打分 fc3','10 个类别，各得一个分数。','self.fc3 = nn.Linear(84, 10)','4, 84','4, 10','分数最高的就是预测。条形旁的百分比是把分数换算成概率后的结果。'],
+['误差 loss','给正确答案的概率越低，罚分越高。','loss = criterion(outputs, labels)','4, 10','一个数','CrossEntropyLoss 把分数换成概率，再取正确类别概率的负对数。随机乱猜时大约是 2.3。'],
+['反向 backward','倒着追责：每个权重该负多少责任。','loss.backward()','','梯度','这一步只算出修改方向和大小，还没有改任何权重。蓝色要加分，红色要减分。'],
+['更新 step','照着责任单，把权重改一小步。','optimizer.step()','','权重变了','权重 = 权重 − 学习率 × 梯度。改完再来一圈，误差就会慢慢变小。']];
+const cv=$('cv'),x=cv.getContext('2d');let t0=0,raf=0,W=0,H=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const col=()=>{const s=getComputedStyle(document.body).color;return s};
+const txt=(s,a,b,z=14,w=600,al='left')=>{x.font=`${w} ${z}px Figtree,"Noto Sans SC",sans-serif`;x.textAlign=al;x.fillStyle=col();x.fillText(s,a,b)};
+const im=(c,a,b,s)=>{x.drawImage(c,a,b,s,s);x.strokeStyle=col();x.globalAlpha=.35;x.strokeRect(a+.5,b+.5,s,s);x.globalAlpha=1};
+function grid(a,k,cap){const y0=44,aw=W-32,ah=H-y0-16;let best=0,bc=1;for(let c=1;c<=a.length;c++){const s=Math.min((aw-(c-1)*8)/c,(ah-(Math.ceil(a.length/c)-1)*8)/Math.ceil(a.length/c));if(s>best){best=s;bc=c}}
+ const ox=(W-bc*(best+8)+8)/2;txt(cap,16,28);a.forEach((c,i)=>{x.globalAlpha=Math.max(0,Math.min(1,k*a.length*1.4-i));if(x.globalAlpha>0){x.drawImage(c,ox+(i%bc)*(best+8),y0+(i/bc|0)*(best+8),best,best);x.strokeStyle=col();x.globalAlpha*=.3;x.strokeRect(ox+(i%bc)*(best+8)+.5,y0+(i/bc|0)*(best+8)+.5,best,best)}x.globalAlpha=1})}
+function scan(src,out,n,m,win,st,k,cap){const s=Math.min((W-64)/2,H-120),y=58,b=W-16-s,p=Math.min(m*m-1,k*m*m|0),px=p%m,py=p/m|0;txt(cap,16,28);im(src,16,y,s);
+ x.save();x.beginPath();x.rect(b,y,s,py*s/m);x.rect(b,y+py*s/m,(px+1)*s/m,s/m+.5);x.clip();x.drawImage(out,b,y,s,s);x.restore();x.strokeStyle=col();x.globalAlpha=.35;x.strokeRect(b+.5,y+.5,s,s);x.globalAlpha=1;
+ x.lineWidth=3;x.strokeStyle='#e6261f';x.strokeRect(16+px*st*s/n,y+py*st*s/n,win*s/n,win*s/n);x.strokeRect(b+px*s/m,y+py*s/m,s/m,s/m);x.lineWidth=1;
+ txt(`${n} × ${n}`,16,y+s+24);txt(`${m} × ${m}`,b,y+s+24);txt('→',W/2,y+s/2,24,800,'center')}
+function bars(v,lab,f,mx,k,cap){txt(cap,16,28);const h=(H-52)/10,z=mx.neg?W*.55:92,w=mx.neg?W*.45-62-0:W-92-76;v.forEach((a,i)=>{const y=42+i*h,L=Math.abs(a)/mx.m*(mx.neg?Math.min(w,W*.55-96):w)*k,yes=i==P[pic][0];txt((yes?'✓ ':'')+lab[i],16,y+h*.68,14,yes?800:600);x.fillStyle=mx.neg?(a<0?'#2873ff':'#e6261f'):yes?'#e6261f':'#8d95a1';x.fillRect(a<0&&mx.neg?z-L:z,y+h*.14,L,h*.72);txt(f(a),a<0&&mx.neg?z+6:z+L+6,y+h*.68,13)})}
+function draw(k){W=cv.clientWidth;H=cv.clientHeight;const r=devicePixelRatio||1;if(cv.width!=(W*r|0)||cv.height!=(H*r|0)){cv.width=W*r;cv.height=H*r}x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);x.imageSmoothingEnabled=false;
+ const ph=k<.6,a=Math.min(1,k/.55),b=Math.min(1,(k-.6)/.3),y=P[pic][0];
+ if(cur==0){const s=Math.min((W-56)/2,H-130),q=Math.min(1,k*1.6),d=s*.17*q;txt(`标签：${cls[y]}（编号 ${y}）`,16,28);im(T.img,16,56,s*.95);T.sheets.forEach((c,i)=>im(c,W-16-s*1.02+i*d,56+i*d,s*.68));txt('看到的图片',16,56+s+18);txt('红、绿、蓝三张表',W-16-s*1.02,56+s*1.02+18+0)}
+ else if(cur==1){txt('梯度托盘',16,28);const n=skip?mix:Math.max(0,Math.round((lap>1?1:0)*(1-k)*1)),bw=Math.min(W-80,360),bx=(W-bw)/2,by=H-70;x.lineWidth=6;x.strokeStyle=col();x.beginPath();x.moveTo(bx,by-120);x.lineTo(bx,by);x.lineTo(bx+bw,by);x.lineTo(bx+bw,by-120);x.stroke();x.lineWidth=1;
+  for(let j=0;j<Math.min(n,6);j++){x.fillStyle=j%2?'#e6261f':'#2873ff';x.fillRect(bx+12,by-22-j*20,bw-24,16)}txt(n?`里面还有前 ${n} 圈的旧梯度`:'空的，可以装新梯度',W/2,by+32,17,800,'center')}
+ else if(cur==2)ph?scan(T.img,T.c1[0],32,28,5,1,a,'第 1 个卷积核正在找竖直边缘'):grid(T.c1,b,'6 个卷积核，6 张特征图（蓝正红负）');
+ else if(cur==3){grid(T.c1,1,'负数正在归零');x.clearRect(0,0,W,H);x.globalAlpha=1;grid(k<.35?T.c1:T.r1,1,k<.35?'relu 之前：有红有蓝':'relu 之后：红色的负数全变成 0')}
+ else if(cur==4)ph?scan(T.r1[0],T.p1[0],28,14,2,2,a,'每 2×2 格取最大值，窗口一次跳 2 格'):grid(T.p1,b,'6 张图都缩小一半');
+ else if(cur==5)ph?scan(T.p1[0],T.c2[0],14,10,5,1,a,'每个卷积核同时看 6 张图，这里画出第 1 张'):grid(T.c2,b,'16 张更抽象的特征图');
+ else if(cur==6)ph?scan(T.c2[0],T.p2[0],10,5,2,2,a,'10×10 变成 5×5'):grid(T.p2,b,'16 张 5×5 的小表');
+ else if(cur==7){txt('400 个数排成一队（画面里折成多行）',16,28);const c=Math.max(16,Math.floor((W-32)/15)),z=Math.min((W-32)/c,(H-60)/Math.ceil(400/c)),mx=Math.max(...T.fl);T.fl.forEach((v,i)=>{if(i>k*1.3*400)return;const X=16+(i%c)*z,Y=46+(i/c|0)*z;x.fillStyle='#2873ff';x.globalAlpha=.08+.92*v/mx;x.fillRect(X,Y,z-2,z-2);x.globalAlpha=1})}
+ else if(cur==8){const cs=[[T.fl,400,'拉平 400'],[T.h1,120,'fc1 120'],[T.h2,84,'fc2 84']],q=14,pt=cs.map(([v,n],j)=>Array.from({length:q},(_,i)=>[W*(.14+.36*j),56+i*(H-90)/(q-1),v[Math.floor(i*n/q)]/Math.max(...v)]));txt('每个点代表一部分神经元，线是权重',16,28);
+  x.strokeStyle=col();for(let j=0;j<2;j++){const e=Math.max(0,Math.min(1,k*2.4-j));for(const u of pt[j])for(const v of pt[j+1]){x.globalAlpha=.05+.4*u[2]*v[2];x.beginPath();x.moveTo(u[0],u[1]);x.lineTo(u[0]+(v[0]-u[0])*e,u[1]+(v[1]-u[1])*e);x.stroke()}}
+  pt.forEach((l,j)=>{l.forEach(u=>{x.globalAlpha=1;x.fillStyle=getComputedStyle(cv).backgroundColor;x.beginPath();x.arc(u[0],u[1],7,0,7);x.fill();x.fillStyle='#e6261f';x.globalAlpha=.15+.85*u[2];x.fill()});x.globalAlpha=1;txt(cs[j][2],W*(.14+.36*j),H-8,14,700,'center')})}
+ else if(cur==9){const B=prob.indexOf(Math.max(...prob));bars(prob,cls,v=>(v*100).toFixed(1)+'%',{m:Math.max(.3,...prob)},Math.min(1,k*2),`预测：${cls[B]}　正确：${cls[y]}`)}
+ else if(cur==10){const l=(loss*Math.min(1,k*2)),w=W-64;txt(`正确类别「${cls[y]}」得到的概率：${(prob[y]*100).toFixed(1)}%`,W/2,60,17,700,'center');txt(l.toFixed(3),W/2,H*.52,Math.min(92,W/5),800,'center');x.fillStyle='#8d95a1';x.fillRect(32,H*.68,w,14);x.fillStyle='#e6261f';x.fillRect(32,H*.68,w*Math.min(1,l/3),14);txt('0：完全答对',32,H*.68+40);txt('3：很离谱',W-32,H*.68+40,14,600,'right')}
+ else if(cur==11){const e=prob.map((p,i)=>p-(i==y?1:0));bars(e,cls,v=>(v>0?'+':'')+v.toFixed(2),{m:1,neg:1},Math.min(1,k*2),'每个类别的误差：概率 − 正确答案')}
+ else{txt(`正确类别的概率：${(prob[y]*100).toFixed(1)}% → ${(after*100).toFixed(1)}%`,16,30,17,800);txt(`每一圈的 loss（已跑 ${hist.length} 圈）`,16,58);const v=hist.slice(-40),w=(W-32)/Math.max(8,v.length),m=Math.max(3,...v);v.forEach((l,i)=>{const h=(H-140)*l/m*(i==v.length-1?Math.min(1,k*2):1);x.fillStyle=i==v.length-1?'#2873ff':'#8d95a1';x.fillRect(16+i*w,H-30-h,w-3,h);if(w>34)txt(l.toFixed(2),16+i*w+(w-3)/2,H-36-h,13,600,'center')});txt('第 '+(hist.length-v.length+1)+' 圈',16,H-9,13)}
+}
+function run(){cancelAnimationFrame(raf);if(still)return draw(1);t0=performance.now();const D=[2,5,6].includes(cur)||cur==4?4200:1700,f=n=>{const k=Math.min(1,(n-t0)/D);draw(k);if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+$('rail').innerHTML=S.map((s,i)=>`<button data-i="${i}" style="--c:var(--${i>10?'blue':'red'})"><i></i>${s[0]}</button>`).join('');
+function show(){const s=S[cur];$('nm').textContent=s[0];$('mem').textContent=s[1];$('cd').textContent=s[2];$('why').textContent=s[5];$('shape').innerHTML=/\d/.test(s[4])||s[3]?(s[3]?`<code>(${s[3]})</code> → `:'')+`<b><code>${/\d/.test(s[4])?'('+s[4]+')':s[4]}</code></b>`:`<b>${s[4]}</b>`;
+ [...$('rail').children].forEach((b,i)=>{b.className=(i<=cur?'past ':'')+(i==cur?'on':'');b.toggleAttribute('aria-current',i==cur)});const b=$('rail').children[cur];$('rail').scrollTo({left:b.offsetLeft-$('rail').clientWidth/2+41,behavior:still?'auto':'smooth'});$('next').textContent=cur==12?`再跑第 ${lap+1} 圈`:'下一站';$('prev').style.visibility=cur?'visible':'hidden';run()}
+const go=i=>{while(done<i)apply(++done);cur=i;show()},nx=()=>{if(cur==12){lap++;done=-1;go(0)}else go(cur+1)};
+let tm=0;const stop=()=>{clearTimeout(tm);tm=0;$('play').textContent='自动播放'},tick=()=>{tm=setTimeout(()=>{nx();tick()},[2,4,5,6].includes(cur)?5600:3600)};
+$('next').onclick=()=>{stop();nx()};$('prev').onclick=()=>{stop();if(cur)go(cur-1)};$('play').onclick=()=>{if(tm)stop();else{$('play').textContent='暂停';nx();tick()}};
+$('rail').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}};
+$('ten').onclick=()=>{stop();if(done>=0)while(done<12)apply(++done);for(let i=0;i<10;i++){lap++;done=-1;while(done<12)apply(++done)}go(12)};
+$('skip').onclick=e=>{skip=!skip;e.target.setAttribute('aria-pressed',skip);stop();if(cur!=1){lap++;done=-1}else done=0;go(1)};
+addEventListener('keydown',e=>{if(e.key=='ArrowRight'){stop();nx()}if(e.key=='ArrowLeft'&&cur){stop();go(cur-1)}});
+$('pics').innerHTML=Object.keys(P).map(p=>`<button data-p="${p}" aria-pressed="${p==pic}">${zh[p]}</button>`).join('');
+$('pics').onclick=e=>{const p=e.target.dataset.p;if(!p)return;stop();pic=p;[...$('pics').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==p));reset();load();done=-1;go(0);aug()};
+// 测验
+const Q=[['(4, 3, 32, 32) 经过 Conv2d(3, 6, 5)','(4, 6, 28, 28)',['(4, 6, 32, 32)','(4, 3, 28, 28)'],'通道变成 6，长宽 32−5+1 = 28。'],['(4, 6, 28, 28) 经过 MaxPool2d(2, 2)','(4, 6, 14, 14)',['(4, 3, 14, 14)','(4, 6, 26, 26)'],'池化只让长宽减半，通道不变。'],['(4, 6, 14, 14) 经过 Conv2d(6, 16, 5)','(4, 16, 10, 10)',['(4, 16, 14, 14)','(4, 6, 10, 10)'],'通道变成 16，长宽 14−5+1 = 10。'],['(4, 16, 5, 5) 经过 torch.flatten(x, 1)','(4, 400)',['(1600)','(4, 80)'],'第 0 维的 4 张图保留，其余 16×5×5 = 400。'],['batch_size 改成 64，网络最后的输出','(64, 10)',['(4, 10)','(64, 84)'],'batch 只改变第 0 维，10 个类别不变。'],['conv2 改成 Conv2d(6, 32, 5)，fc1 的输入','32 × 5 × 5 = 800',['16 × 5 × 5 = 400','32 × 10 × 10 = 3200'],'通道从 16 变成 32，长宽仍是 5。']];
+let qi=0,ok=0,ans=false;const ask=()=>{ans=false;const [q,a,w]=Q[qi];$('q').textContent=q;$('fb').textContent='';$('opts').innerHTML=[a,...w].map(v=>[Math.random(),v]).sort((m,n)=>m[0]-n[0]).map(v=>`<button>${v[1]}</button>`).join('');$('sc').textContent=`第 ${qi+1} / ${Q.length} 题，一次答对 ${ok} 题`};
+$('opts').onclick=e=>{if(e.target.tagName!='BUTTON')return;const r=e.target.textContent==Q[qi][1];if(r&&!ans)ok++;ans=true;e.target.className=r?'ok':'no';$('fb').textContent=(r?'对。':'不对，再选一次。')+(r?Q[qi][3]:'先想清楚这一层改的是通道、长宽，还是两个都改。');$('sc').textContent=`第 ${qi+1} / ${Q.length} 题，一次答对 ${ok} 题`};
+$('qn').onclick=()=>{qi=(qi+1)%Q.length;if(!qi)ok=0;ask()};
+function aug(){const r=()=>Math.round(Math.random()*8-4),dx=r(),dy=r(),f=Math.random()<.5,a=$('a1').getContext('2d');a.setTransform(1,0,0,1,0,0);a.fillStyle='#000';a.fillRect(0,0,32,32);if(f){a.translate(32,0);a.scale(-1,1)}a.drawImage(T.img,dx,dy);$('a2').getContext('2d').drawImage(T.img,0,0);$('at').textContent=`平移 (${f?-dx:dx}, ${dy})，${f?'已翻转':'没翻转'}`}
+$('ab').onclick=aug;
+$('bars').innerHTML=[['基线：官方代码','2 轮，batch 4，SGD',53,'53%'],['A：只换训练设置','10 轮，batch 128，Adam',62.47,'62.47%'],['B：再加深网络','3 层卷积，通道更多',75.54,'75.54%'],['C：再加数据增强','随机裁剪和翻转',76.69,'76.69%']].map((r,i)=>`<div class="b${i==2?' top':''}"><span><b>${r[0]}</b><small>${r[1]}</small></span><div><i style="width:${r[2]}%">${r[3]}</i></div></div>`).join('');
+reset();load();go(2);ask();aug();
+const ro=new ResizeObserver(()=>draw(1));ro.observe(cv);const mo=new MutationObserver(()=>draw(1));mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}</script></body></html>
