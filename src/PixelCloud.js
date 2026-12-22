@@ -324,8 +324,6 @@ export default class PixelCloud {
   setShape(index, positions) {
     this.shapes[index] = positions;
     this.lastMorph = -1;
-    this.extraYaw = 0;
-    this.layoutFn = null;
     this.dirty = true;
   }
 
@@ -377,6 +375,19 @@ export default class PixelCloud {
     this.dirty = true;
   }
 
+  // How far the cloud has turned to the angle a shape asks for (its `view`), 0 to 1.
+  facing() {
+    const m = Math.max(0, Math.min(this.shapes.length - 1, this.morph));
+    const A = this.shapes[Math.floor(m)].view;
+    const B = this.shapes[Math.ceil(m)].view;
+    const t = ease(m - Math.floor(m));
+    if (!A && !B) return { face: 0, view: { yaw: 0, pitch: 0 } };
+    if (A && B) {
+      return { face: 1, view: { yaw: A.yaw + (B.yaw - A.yaw) * t, pitch: A.pitch + (B.pitch - A.pitch) * t } };
+    }
+    return { face: A ? 1 - t : t, view: A || B };
+  }
+
   updatePositions() {
     const n = this.shapes.length;
     const m = Math.max(0, Math.min(n - 1, this.morph));
@@ -422,7 +433,14 @@ export default class PixelCloud {
     if (this.failed || this.hidden) return;
 
     if (!this.reduced) {
-      this.yaw += this.spin * dt;
+      // Diagrams are read from one side, so the slow spin pauses for them.
+      this.yaw += this.spin * dt * (1 - (this.face || 0));
+      for (const i of [Math.floor(this.morph), Math.ceil(this.morph)]) {
+        if (this.shapes[i]?.animate) {
+          this.shapes[i].animate(now / 1000);
+          this.lastMorph = -1;
+        }
+      }
       const k = 1 - Math.pow(0.0025, dt);
       this.morph += (this.target - this.morph) * k;
       if (Math.abs(this.target - this.morph) < 1e-4) this.morph = this.target;
@@ -445,8 +463,15 @@ export default class PixelCloud {
 
   draw() {
     const gl = this.gl;
-    const yaw = this.yaw + this.extraYaw + this.dragYaw + (this.reduced ? 0 : this.pointer.x * 0.5);
-    const pitch = this.pitch + this.dragPitch + (this.reduced ? 0 : this.pointer.y * 0.25);
+    const { face, view } = this.facing();
+    const free = this.yaw + this.extraYaw + this.dragYaw;
+    // Take the short way round, chosen once when the turn begins.
+    if (face === 0 || this.turns === undefined) this.turns = Math.round((free - view.yaw) / (Math.PI * 2)) * Math.PI * 2;
+    this.face = face;
+    const sway = this.reduced ? 0 : 1 - face * 0.4;
+    const yaw = view.yaw + (free - view.yaw - this.turns) * (1 - face) + this.pointer.x * 0.5 * sway;
+    const own = this.pitch + this.dragPitch;
+    const pitch = own + (view.pitch - own) * face + this.pointer.y * 0.25 * sway;
     const cy = Math.cos(yaw),
       sy = Math.sin(yaw),
       cx = Math.cos(pitch),
@@ -486,7 +511,8 @@ export default class PixelCloud {
         gl.uniform1f(this.su.uCell, cell);
         gl.uniform2f(this.su.uMap, mw, mh);
         gl.uniform1f(this.su.uRadius, SPLAT_RADIUS);
-        gl.uniform1f(this.su.uBack, SPLAT_BACK);
+        // Diagrams are flat sheets seen at a slant, so they need more slack before a point counts as hidden.
+        gl.uniform1f(this.su.uBack, SPLAT_BACK + 0.07 * (this.face || 0));
         gl.drawArrays(gl.POINTS, 0, COUNT);
         gl.disable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);

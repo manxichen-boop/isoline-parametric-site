@@ -8,6 +8,7 @@ import SplitText from '../components/SplitText/SplitText.jsx';
 import ScrollReveal from '../components/ScrollReveal/ScrollReveal.jsx';
 import { mount, useCloud } from './common.jsx';
 import { noise, sphere, point, circle, torus, mobius, torusKnot, superformula, COUNT } from '../shapes.js';
+import { cnn, uml, database } from '../concepts.js';
 import { STEPS, GLYPHS, PLATES, CONTOURS, Plate, PRESETS, SLIDERS, fmt, presetPath, METHOD, LESSONS } from './parts.jsx';
 import './story.css';
 import './parallax.css';
@@ -17,7 +18,9 @@ import './full.css';
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
 
 // Shapes in the order the reader meets them. The story steps use indices 2 to 7.
-const SHAPE = { noise: 0, sphere: 1, firstStep: 2, bloom: 7, playground: 8 };
+const SHAPE = { noise: 0, sphere: 1, firstStep: 2, bloom: 7, playground: 8, firstLesson: 9, close: 12 };
+
+const TOUR = [...STEPS, ...LESSONS];
 
 function Site() {
   const root = useRef(null);
@@ -41,7 +44,11 @@ function Site() {
       mobius(),
       torusKnot(),
       superformula({ m: 7, n1: 0.2, n2: 1.7, n3: 1.7 }),
-      superformula(PRESETS[0])
+      superformula(PRESETS[0]),
+      cnn(),
+      uml(),
+      database(),
+      sphere()
     ],
     cloud => {
       cloud.setLayout((w, h, wide, base) => {
@@ -175,23 +182,26 @@ function Site() {
 
       // ---------- 2. Scroll story: one rule per step ----------
       gsap.utils.toArray('.step').forEach((el, i) => {
-        const to = SHAPE.firstStep + i;
+        const lesson = i - STEPS.length;
+        const to = lesson < 0 ? SHAPE.firstStep + i : SHAPE.firstLesson + lesson;
         const from = i === 0 ? SHAPE.sphere : to - 1;
         ScrollTrigger.create({
           trigger: el,
           start: 'top 80%',
           end: 'top 25%',
+          onEnter: () => setStep(i),
           onUpdate: self => {
             cloudRef.current?.setTarget(from + (to - from) * self.progress);
-            setReadout(STEPS[i].value(self.progress));
+            setReadout(TOUR[i].value(self.progress));
           },
           onLeave: () => {
             cloudRef.current?.setTarget(to);
-            setReadout(STEPS[i].value(1));
+            setReadout(TOUR[i].value(1));
           },
           onLeaveBack: () => {
+            setStep(i === 0 || lesson === 0 ? -1 : i - 1);
             cloudRef.current?.setTarget(from);
-            setReadout(i > 0 ? STEPS[i - 1].value(1) : STEPS[0].value(0));
+            setReadout(i > 0 && lesson !== 0 ? TOUR[i - 1].value(1) : TOUR[i].value(0));
           }
         });
         ScrollTrigger.create({
@@ -243,7 +253,25 @@ function Site() {
         }
       });
       ScrollTrigger.create({
-        trigger: '#learn',
+        trigger: '#lessons',
+        start: 'top 60%',
+        end: 'bottom 40%',
+        onToggle: self => {
+          html.classList.toggle('in-learn', self.isActive);
+          if (!self.isActive) setStep(-1);
+        }
+      });
+      // The last diagram folds back into the sphere the page began with.
+      ScrollTrigger.create({
+        trigger: '#method',
+        start: 'top 95%',
+        end: 'top 45%',
+        onUpdate: self => cloudRef.current?.setTarget(SHAPE.close - 1 + self.progress),
+        onLeave: () => cloudRef.current?.setTarget(SHAPE.close),
+        onLeaveBack: () => cloudRef.current?.setTarget(SHAPE.close - 1)
+      });
+      ScrollTrigger.create({
+        trigger: '#method',
         start: 'top 60%',
         onEnter: () => html.classList.add('is-quiet'),
         onLeaveBack: () => html.classList.remove('is-quiet')
@@ -254,7 +282,7 @@ function Site() {
         ['story', '#story', '#steps'],
         ['depth', '#depth', '#bands'],
         ['playground', '#playground', '#playground'],
-        ['learn', '#learn', '#learn'],
+        ['learn', '#learn', '#lessons'],
         ['contact', '#contact', '#contact']
       ].forEach(([id, from, to]) =>
         ScrollTrigger.create({
@@ -353,7 +381,7 @@ function Site() {
     }
   };
 
-  const active = STEPS[step];
+  const active = TOUR[step];
 
   return (
     <div ref={root} className="page-full page-intro">
@@ -639,26 +667,35 @@ function Site() {
           </div>
         </section>
 
-        <section className="learn wrap" id="learn" aria-labelledby="learn-title">
-          <h2 className="display section-title" id="learn-title">
-            Other rules, taken apart.
+        {/* The same pixels, now following ideas */}
+        <section className="story-head wrap" id="learn" aria-labelledby="learn-title">
+          <h2 className="display section-title story-head-title" id="learn-title">
+            A rule doesn’t have to be a shape.
           </h2>
-          <p className="body">Interactive explainers I made while studying. They are written in Chinese.</p>
-          <ul className="lessons">
-            {LESSONS.map(l => (
-              <li key={l.id}>
-                <a href={`learn/${l.id}.html`}>
-                  <img src={`learn/${l.id}.webp`} alt="" width="960" height="600" loading="lazy" />
-                  <h3 className="display">{l.name}</h3>
-                  <span className="lesson-zh" lang="zh-CN">
-                    {l.zh}
-                  </span>
-                  <p>{l.text}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <p className="body">
+            So far the pixels have followed equations. They can follow an idea just as well. Here are three I took apart
+            while studying.
+          </p>
         </section>
+
+        <div id="lessons">
+          {LESSONS.map(l => (
+            <section className="step wrap" id={`learn-${l.id}`} key={l.id} aria-labelledby={`learn-${l.id}-t`}>
+              <div className="panel">
+                <h3 className="display rule-title" id={`learn-${l.id}-t`}>
+                  {l.title}
+                </h3>
+                <p className="body">{l.body}</p>
+                <p className="lesson-open">
+                  <a className="button" href={`learn/${l.id}.html`}>
+                    Open the explainer
+                  </a>
+                  <span>Interactive, in Chinese</span>
+                </p>
+              </div>
+            </section>
+          ))}
+        </div>
 
         <section className="method wrap" id="method" aria-labelledby="method-title">
           <h2 className="display section-title" id="method-title">

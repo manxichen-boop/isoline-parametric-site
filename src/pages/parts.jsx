@@ -17,7 +17,7 @@ export const STEPS = [
     id: 'point',
     short: 'Point',
     title: 'Start with a point.',
-    body: 'All fifteen thousand pixels sit on the same spot. There is nothing to see yet, only a position.',
+    body: 'All twenty-six thousand pixels sit on the same spot. There is nothing to see yet, only a position.',
     eq: <>P = (0, 0, 0)</>,
     sym: 'size',
     value: p => (0.02 * p).toFixed(2)
@@ -179,24 +179,31 @@ export const METHOD = [
   ['Light what’s left.', 'Every point knows which way its surface faces. Light from the upper left turns that into volume.']
 ];
 
-// Interactive explainers, kept as standalone pages in public/learn/.
+// After the forms, the same pixels draw three ideas. Each links to a standalone page in public/learn/.
+const SIZES = [32, 28, 14, 10, 5];
 export const LESSONS = [
   {
     id: 'cnn',
-    name: 'Training a CNN',
-    zh: 'CNN 训练流水线',
-    text: 'Ride one picture through 13 stops, from input to weight update, and watch the loss fall.'
+    title: 'Shrink a picture to a guess.',
+    body: 'A network slides small windows over a picture, and each layer keeps a smaller summary of the last. The blue lines show which patch a pixel came from.',
+    sym: 'size',
+    value: p => {
+      const n = SIZES[Math.min(4, Math.floor(p * 5))];
+      return `${n} × ${n}`;
+    }
   },
   {
     id: 'uml',
-    name: 'Fourteen UML diagrams',
-    zh: 'UML 十四图图鉴',
-    text: 'One food-ordering system, drawn fourteen ways, with the question each diagram answers.'
+    title: 'Give one system fourteen faces.',
+    body: 'Boxes hold what a thing knows and does; blue lines say how things relate. This is a class diagram. Thirteen more views describe the same food-ordering app.',
+    sym: 'views',
+    value: p => String(Math.round(1 + 13 * p))
   },
   {
     id: 'ideabase',
-    name: 'A database in motion',
-    zh: 'Ideabase 数据库',
-    text: 'Play a business process and see which of the 15 tables each step writes to.'
+    title: 'Let one fact travel.',
+    body: 'Fifteen tables, and each fact lives in only one of them. The blue marks are keys, moving from table to table as a quote becomes an order and an order becomes an invoice.',
+    sym: 'tables',
+    value: p => String(Math.round(1 + 14 * p))
   }
 ];
